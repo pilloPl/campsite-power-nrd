@@ -1,0 +1,52 @@
+# Render Blueprint: campsite-power with the migration assistant (branch asystent-migracji), a separate service and
+# database. The big dataset of the training is loaded on the first start (profile duza-baza, about 3 s). The Party
+# model and the assistant's conversations live in memory, so every deploy or restart starts them again.
+# ASSISTANT_TEAMS and OPENROUTER_API_KEY are pasted in the dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: campsite-power-migracja
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    branch: asystent-migracji
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: false
+    envVars:
+      - key: CAMPSITE_DB_HOST
+        fromDatabase:
+          name: campsite-power-migracja-db
+          property: host
+      - key: CAMPSITE_DB_PORT
+        fromDatabase:
+          name: campsite-power-migracja-db
+          property: port
+      - key: CAMPSITE_DB_NAME
+        fromDatabase:
+          name: campsite-power-migracja-db
+          property: database
+      - key: CAMPSITE_DB_USER
+        fromDatabase:
+          name: campsite-power-migracja-db
+          property: user
+      - key: CAMPSITE_DB_PASSWORD
+        fromDatabase:
+          name: campsite-power-migracja-db
+          property: password
+      - key: SPRING_PROFILES_ACTIVE
+        value: demo,acceptance-seed,duza-baza
+      - key: ASSISTANT_TEAMS
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: ASSISTANT_DAILY_BUDGET_USD
+        value: "3"
+
+databases:
+  - name: campsite-power-migracja-db
+    region: frankfurt
+    plan: basic-256mb
+    postgresMajorVersion: "16"
+    databaseName: campsite_power
+    user: campsite

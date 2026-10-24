@@ -37,3 +37,13 @@ Other settings:
 - `ASSISTANT_TEAMS`: team codes. When empty, the assistant runs in local mode and needs no code.
 - `ASSISTANT_DAILY_BUDGET_USD`: budget per team and day, default 3.
 - `ASSISTANT_TURN_BUDGET_USD`: one answer stops at this cost, default 0.75.
+
+## Render (`render.yaml`, branch `asystent-migracji`)
+
+The blueprint creates the web service `campsite-power-migracja` (Docker, Frankfurt, Starter 0.5 CPU / 512 MB) and the
+database `campsite-power-migracja-db` (Postgres 16, basic-256mb).
+- Profiles: `demo,acceptance-seed,duza-baza`. The big dataset (`campsite-server/src/main/resources/db/duza-baza/`) is
+  loaded once, on the first start.
+- `ASSISTANT_TEAMS` and `OPENROUTER_API_KEY` are pasted in the dashboard.
+- The JVM settings of the `Dockerfile` (`-Xmx240m`) fit 512 MB. Measured in a container limited to 512 MB and
+  0.5 CPU: start 27 s with the dataset load, about 420–450 MiB.
