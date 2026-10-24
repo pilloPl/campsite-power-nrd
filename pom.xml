@@ -24,8 +24,11 @@
         <module>campsite-transfer-objects</module>
         <module>campsite-api</module>
         <module>campsite-db-migrations</module>
+        <module>campsite-party</module>
         <module>campsite-core</module>
+        <module>campsite-seeder</module>
         <module>campsite-endpoints</module>
+        <module>campsite-assistant</module>
         <module>campsite-server</module>
     </modules>
 
@@ -70,12 +73,27 @@
             </dependency>
             <dependency>
                 <groupId>io.pillopl</groupId>
+                <artifactId>campsite-party</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.pillopl</groupId>
                 <artifactId>campsite-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.pillopl</groupId>
+                <artifactId>campsite-seeder</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.pillopl</groupId>
                 <artifactId>campsite-endpoints</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.pillopl</groupId>
+                <artifactId>campsite-assistant</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

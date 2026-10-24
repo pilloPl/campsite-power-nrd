@@ -21,6 +21,14 @@
         </dependency>
         <dependency>
             <groupId>io.pillopl</groupId>
+            <artifactId>campsite-seeder</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.pillopl</groupId>
+            <artifactId>campsite-assistant</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.pillopl</groupId>
             <artifactId>campsite-db-migrations</artifactId>
             <scope>runtime</scope>
         </dependency>

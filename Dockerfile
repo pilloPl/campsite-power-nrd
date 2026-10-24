@@ -16,6 +16,7 @@ COPY campsite-api/pom.xml campsite-api/
 COPY campsite-db-migrations/pom.xml campsite-db-migrations/
 COPY campsite-core/pom.xml campsite-core/
 COPY campsite-endpoints/pom.xml campsite-endpoints/
+COPY campsite-assistant/pom.xml campsite-assistant/
 COPY campsite-server/pom.xml campsite-server/
 COPY campsite-console/package.json campsite-console/
 RUN mvn -q -B dependency:go-offline -DexcludeReactor=true || true

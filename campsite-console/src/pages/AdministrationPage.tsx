@@ -12,6 +12,8 @@ import { FormDialog } from '../components/FormDialog';
 import { enumLabel, formatDateTime } from '../components/format';
 import { Page, QueryState, Section } from '../components/Page';
 import { StatusChip } from '../components/StatusChip';
+import { AcceptanceLeverSection } from './acceptance/AcceptanceLeverSection';
+import { MigrationAssistantSection } from './assistant/MigrationAssistantSection';
 
 type User = Schemas['UserinfoDTO'];
 type Property = Schemas['SystemPropertyDTO'];
@@ -24,6 +26,8 @@ const SECTIONS = [
   { value: 'properties', label: 'System properties' },
   { value: 'audit', label: 'Audit log' },
   { value: 'jobs', label: 'Jobs' },
+  { value: 'acceptance-lever', label: 'Card acceptance lever' },
+  { value: 'migration-assistant', label: 'Asystent migracji' },
 ] as const;
 type SectionName = (typeof SECTIONS)[number]['value'];
 
@@ -390,7 +394,8 @@ function JobsSection() {
 
 /** Tab 16: users, roles and the rights matrix, system properties, audit log and the scheduled jobs. */
 export default function AdministrationPage() {
-  const [section, setSection] = useState<SectionName>('users');
+  // a link with ?zespol=<code> (the team code of the migration assistant) opens the assistant
+  const [section, setSection] = useState<SectionName>(() => (new URLSearchParams(window.location.search).has('zespol') ? 'migration-assistant' : 'users'));
   return (
     <Page title="Administration">
       <Tabs value={section} onChange={(_, value: SectionName) => setSection(value)} aria-label="Administration sections"
@@ -402,6 +407,8 @@ export default function AdministrationPage() {
       {section === 'properties' && <PropertiesSection />}
       {section === 'audit' && <AuditSection />}
       {section === 'jobs' && <JobsSection />}
+      {section === 'acceptance-lever' && <AcceptanceLeverSection />}
+      {section === 'migration-assistant' && <MigrationAssistantSection />}
     </Page>
   );
 }

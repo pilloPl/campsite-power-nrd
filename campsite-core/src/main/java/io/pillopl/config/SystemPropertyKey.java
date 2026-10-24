@@ -79,5 +79,9 @@ public enum SystemPropertyKey {
     AuditCleanupJobIntervalInSeconds,
 
     // console: QR payments
-    QrPayStuckAfterMinutes
+    QrPayStuckAfterMinutes,
+
+    // card acceptance lever (parallel models): legacy|party, true|false
+    AcceptanceAnswer,
+    AcceptanceCompare
 }

@@ -1,5 +1,6 @@
 package io.pillopl.card;
 
+import io.pillopl.acceptance.CardAcceptance;
 import io.pillopl.group.GroupService;
 import io.pillopl.guest.Guest;
 import io.pillopl.infrastructure.Pedestal;
@@ -7,11 +8,14 @@ import io.pillopl.infrastructure.PedestalService;
 import io.pillopl.infrastructure.Socket;
 import io.pillopl.persistence.dao.CampingCardDao;
 import io.pillopl.util.DateService;
+import io.pillopl.value.CardRfid;
+import io.pillopl.value.PedestalCode;
 import io.pillopl.value.QrPayAuthTag;
 import io.pillopl.value.SocketLinkId;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -213,6 +217,11 @@ public class ValidationService {
 
     private final ObjectProvider<QrPaySupplyAuthorizer> qrPaySupplyAuthorizer;
 
+    /**
+     * The port the question "is the card accepted on this campsite?" goes to; null: the old code is asked directly.
+     */
+    private final CardAcceptance cardAcceptance;
+
     public ValidationService(PedestalService pedestalService, CampingCardDao campingCardDao, DateService dateService,
                              GroupService groupService, HouseCardService houseCardService,
                              ObjectProvider<QrPaySupplyAuthorizer> qrPaySupplyAuthorizer) {
@@ -222,6 +231,21 @@ public class ValidationService {
         this.groupService = groupService;
         this.houseCardService = houseCardService;
         this.qrPaySupplyAuthorizer = qrPaySupplyAuthorizer;
+        this.cardAcceptance = null;
+    }
+
+    @Autowired
+    public ValidationService(PedestalService pedestalService, CampingCardDao campingCardDao, DateService dateService,
+                             GroupService groupService, HouseCardService houseCardService,
+                             ObjectProvider<QrPaySupplyAuthorizer> qrPaySupplyAuthorizer,
+                             CardAcceptance cardAcceptance) {
+        this.pedestalService = pedestalService;
+        this.campingCardDao = campingCardDao;
+        this.dateService = dateService;
+        this.groupService = groupService;
+        this.houseCardService = houseCardService;
+        this.qrPaySupplyAuthorizer = qrPaySupplyAuthorizer;
+        this.cardAcceptance = cardAcceptance;
     }
 
     @Transactional(readOnly = true)
@@ -379,6 +403,10 @@ public class ValidationService {
     }
 
     private boolean isCardAcceptedAt(CampingCard card, Pedestal pedestal) {
+        if (cardAcceptance != null) {
+            return cardAcceptance.isCardAcceptedAt(CardRfid.of(card.getCardRfid()),
+                    PedestalCode.of(pedestal.getCode()));
+        }
         return groupService.isCardAcceptedAt(pedestal.getId(), card);
     }
 

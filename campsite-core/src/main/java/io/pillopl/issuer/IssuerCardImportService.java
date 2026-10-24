@@ -1,5 +1,6 @@
 package io.pillopl.issuer;
 
+import io.pillopl.acceptance.CardAcceptance;
 import io.pillopl.card.CampingCard;
 import io.pillopl.card.CampingCardService;
 import io.pillopl.card.CardActivation;
@@ -13,8 +14,10 @@ import io.pillopl.issuer.IssuerExchange.CardLine;
 import io.pillopl.persistence.dao.CampingCardDao;
 import io.pillopl.persistence.dao.GuestDao;
 import io.pillopl.util.DateService;
+import io.pillopl.value.CardRfid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +54,11 @@ public class IssuerCardImportService {
 
     private final DateService dateService;
 
+    /**
+     * The port the question "is it a card of the network?" goes to; null: the old code is asked directly.
+     */
+    private final CardAcceptance cardAcceptance;
+
     public IssuerCardImportService(CampingCardDao campingCardDao, CampingCardService campingCardService,
                                    GuestDao guestDao, GroupService groupService,
                                    WhitelistFilterService whitelistFilterService, DateService dateService) {
@@ -60,6 +68,21 @@ public class IssuerCardImportService {
         this.groupService = groupService;
         this.whitelistFilterService = whitelistFilterService;
         this.dateService = dateService;
+        this.cardAcceptance = null;
+    }
+
+    @Autowired
+    public IssuerCardImportService(CampingCardDao campingCardDao, CampingCardService campingCardService,
+                                   GuestDao guestDao, GroupService groupService,
+                                   WhitelistFilterService whitelistFilterService, DateService dateService,
+                                   CardAcceptance cardAcceptance) {
+        this.campingCardDao = campingCardDao;
+        this.campingCardService = campingCardService;
+        this.guestDao = guestDao;
+        this.groupService = groupService;
+        this.whitelistFilterService = whitelistFilterService;
+        this.dateService = dateService;
+        this.cardAcceptance = cardAcceptance;
     }
 
     /**
@@ -78,7 +101,7 @@ public class IssuerCardImportService {
         }
         final String cardRfid = toDecimalUid(cardRfidHex);
         final CampingCard card = campingCardDao.findByCardRfid(cardRfid);
-        if (card != null && isNetworkCard(card)) {
+        if (card != null && isNetworkCardAsked(cardRfid, card)) {
             // the card exists as a network card: never taken over by an issuer
             throw new IssuerExchangeException(String.format("CARD_UID='%s' exists as a network card already",
                     cardRfidHex));
@@ -179,6 +202,16 @@ public class IssuerCardImportService {
             LOG.info(String.format("Guest %s created for the cards of %s", guest.getId(), partner.getName()));
         }
         return guest;
+    }
+
+    /**
+     * Is the card a network card? Through the port when there is one, else the old code.
+     */
+    private boolean isNetworkCardAsked(String cardRfid, CampingCard card) {
+        if (cardAcceptance != null) {
+            return cardAcceptance.isNetworkCard(CardRfid.of(cardRfid));
+        }
+        return isNetworkCard(card);
     }
 
     /**

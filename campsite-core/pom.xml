@@ -20,6 +20,10 @@
             <artifactId>campsite-api</artifactId>
         </dependency>
         <dependency>
+            <groupId>io.pillopl</groupId>
+            <artifactId>campsite-party</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>

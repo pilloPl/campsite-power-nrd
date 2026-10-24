@@ -1,6 +1,9 @@
 package io.pillopl.card;
 
+import io.pillopl.acceptance.CardAcceptance;
+import io.pillopl.acceptance.IssuerName;
 import io.pillopl.config.SystemPropertyService;
+import io.pillopl.group.Group;
 import io.pillopl.group.GroupService;
 import io.pillopl.group.attribute.LocalListAttribute;
 import io.pillopl.group.attribute.LocalListAttributeService;
@@ -9,8 +12,11 @@ import io.pillopl.persistence.dao.CampingCardDao;
 import io.pillopl.persistence.dao.LocalListVersionDao;
 import io.pillopl.persistence.dao.PedestalDao;
 import io.pillopl.util.DateService;
+import io.pillopl.value.HouseCardId;
+import io.pillopl.value.PedestalCode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,6 +52,12 @@ public class LocalCardListService {
 
     private final DateService dateService;
 
+    /**
+     * The port the questions "which issuers does the campsite accept?" and "which staff cards belong on the list?" go
+     * to; null: the old code is asked directly.
+     */
+    private final CardAcceptance cardAcceptance;
+
     public LocalCardListService(GroupService groupService, PedestalDao pedestalDao,
                                 LocalListAttributeService localListAttributeService, CampingCardDao campingCardDao,
                                 LocalListVersionDao localListVersionDao, HouseCardService houseCardService,
@@ -60,6 +72,25 @@ public class LocalCardListService {
         this.localCardListSender = localCardListSender;
         this.systemPropertyService = systemPropertyService;
         this.dateService = dateService;
+        this.cardAcceptance = null;
+    }
+
+    @Autowired
+    public LocalCardListService(GroupService groupService, PedestalDao pedestalDao,
+                                LocalListAttributeService localListAttributeService, CampingCardDao campingCardDao,
+                                LocalListVersionDao localListVersionDao, HouseCardService houseCardService,
+                                LocalCardListSender localCardListSender, SystemPropertyService systemPropertyService,
+                                DateService dateService, CardAcceptance cardAcceptance) {
+        this.groupService = groupService;
+        this.pedestalDao = pedestalDao;
+        this.localListAttributeService = localListAttributeService;
+        this.campingCardDao = campingCardDao;
+        this.localListVersionDao = localListVersionDao;
+        this.houseCardService = houseCardService;
+        this.localCardListSender = localCardListSender;
+        this.systemPropertyService = systemPropertyService;
+        this.dateService = dateService;
+        this.cardAcceptance = cardAcceptance;
     }
 
     /**
@@ -132,6 +163,45 @@ public class LocalCardListService {
     }
 
     /**
+     * Active house cards of the pedestal; through the port: the staff cards it names, loaded as before, in the order
+     * of their ids.
+     */
+    private List<HouseCard> staffCardsAt(Pedestal pedestal) {
+        if (cardAcceptance == null) {
+            return houseCardService.getHouseCardsForPedestal(pedestal.getCode());
+        }
+        List<HouseCard> houseCards = new ArrayList<>();
+        for (HouseCardId staffCard : cardAcceptance.staffCardsAt(PedestalCode.of(pedestal.getCode()))) {
+            HouseCard houseCard = houseCardService.getHouseCard(staffCard.value());
+            if (houseCard != null) {
+                houseCards.add(houseCard);
+            }
+        }
+        houseCards.sort(Comparator.comparing(HouseCard::getId));
+        return houseCards;
+    }
+
+    /**
+     * Issuer groups accepted at the pedestal's campsite; through the port: the issuers it names, back to their groups.
+     */
+    private List<Long> issuerGroupIdsAcceptedAt(Pedestal pedestal) {
+        if (cardAcceptance == null) {
+            return groupService.findIssuerGroupIdsAcceptedAt(pedestal.getGroup());
+        }
+        List<Long> issuerGroupIds = new ArrayList<>();
+        for (IssuerName issuer : cardAcceptance.issuersAcceptedAt(PedestalCode.of(pedestal.getCode()))) {
+            Group issuerGroup = groupService.fetchIssuerGroup(issuer.value());
+            if (issuerGroup != null) {
+                issuerGroupIds.add(issuerGroup.getId());
+            } else {
+                LOG.warn(String.format("Issuer %s accepted at pedestal %s has no issuer group", issuer,
+                        pedestal.getCode()));
+            }
+        }
+        return issuerGroupIds;
+    }
+
+    /**
      * House cards (used last first), then camping cards (newest first); house cards beyond the capacity push all
      * camping cards out.
      */
@@ -141,14 +211,14 @@ public class LocalCardListService {
         // ... fetch house cards if necessary
         List<HouseCard> houseCards = new ArrayList<>();
         if (lla.isIncludeHouseCards()) {
-            houseCards = houseCardService.getHouseCardsForPedestal(pedestal.getCode());
+            houseCards = staffCardsAt(pedestal);
         }
 
         // load the card rows only when the list is sent in full
         List<CampingCard> cards = new ArrayList<>();
         if (lla.isIncludeCards()) {
-            cards = campingCardDao.findValidCardsForLocalCardList(
-                    groupService.findIssuerGroupIdsAcceptedAt(pedestal.getGroup()), dateService.getToday());
+            cards = campingCardDao.findValidCardsForLocalCardList(issuerGroupIdsAcceptedAt(pedestal),
+                    dateService.getToday());
         }
 
         int available = houseCards.size() + cards.size();

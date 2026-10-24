@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.pillopl</groupId>
+        <artifactId>campsite-power</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>campsite-assistant</artifactId>
+    <name>campsite-assistant</name>
+    <description>Migration assistant: a model (OpenRouter) with tools proposes moving legacy group data into the Party model; a human applies</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.pillopl</groupId>
+            <artifactId>campsite-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.pillopl</groupId>
+            <artifactId>campsite-party</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.pillopl</groupId>
+            <artifactId>campsite-endpoints</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- the context of every model call: the new model, the re-wired places, the mapping -->
+            <resource>
+                <directory>${project.basedir}/../campsite-party</directory>
+                <targetPath>assistant</targetPath>
+                <includes>
+                    <include>CLAUDE.md</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../specyfikacje/drzewo-grup</directory>
+                <targetPath>assistant</targetPath>
+                <includes>
+                    <include>miejsca.md</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>${project.basedir}/../analiza</directory>
+                <targetPath>assistant</targetPath>
+                <includes>
+                    <include>archetypy.md</include>
+                </includes>
+            </resource>
+            <!-- the migration folder (decisions, problems); replaced by the result of a migration run -->
+            <resource>
+                <directory>${project.basedir}/../migracje/akceptacja-kart</directory>
+                <targetPath>migracja</targetPath>
+            </resource>
+        </resources>
+    </build>
+</project>
