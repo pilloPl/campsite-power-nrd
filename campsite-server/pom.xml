@@ -27,6 +27,11 @@
             <groupId>io.pillopl</groupId>
             <artifactId>campsite-assistant</artifactId>
         </dependency>
+        <!-- CopyManager for the big dataset (profile duza-baza) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.pillopl</groupId>
             <artifactId>campsite-db-migrations</artifactId>
