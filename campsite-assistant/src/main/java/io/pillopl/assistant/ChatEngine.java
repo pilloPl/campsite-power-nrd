@@ -23,4 +23,11 @@ public interface ChatEngine {
     String name();
 
     boolean needsKey();
+
+    /**
+     * What the engine says about the key, for the startup log (never the key itself); {@code null}: nothing to check.
+     */
+    default String checkKey(String apiKey) {
+        return null;
+    }
 }

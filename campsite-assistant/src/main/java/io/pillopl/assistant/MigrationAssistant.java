@@ -67,8 +67,31 @@ public class MigrationAssistant {
         this.transfers = transfers;
         this.reconciliation = reconciliation;
         this.lever = lever;
-        this.apiKey = apiKey == null || apiKey.isBlank() ? null : apiKey.trim();
+        this.apiKey = cleanKey(apiKey);
         this.configuredModel = configuredModel == null ? "" : configuredModel.trim();
+        if (this.apiKey == null && engine.needsKey()) {
+            LOG.warn("Migration assistant: brak OPENROUTER_API_KEY, asystent odmówi rozmowy");
+        } else if (this.apiKey != null) {
+            String key = this.apiKey;
+            Thread.ofVirtual().start(() -> {
+                String check = engine.checkKey(key);
+                if (check != null) {
+                    LOG.info("Migration assistant: OpenRouter {}", check);
+                }
+            });
+        }
+    }
+
+    /**
+     * Sam klucz z wklejonej wartości: przy kopiowaniu z terminala do panelu trafia znak zachęty i twarda spacja
+     * ({@code ❯\u00a0sk-or-v1-…}), których {@code trim()} nie zdejmuje, a OpenRouter odpowiada wtedy 401.
+     */
+    static String cleanKey(String apiKey) {
+        if (apiKey == null || apiKey.isBlank()) {
+            return null;
+        }
+        var key = java.util.regex.Pattern.compile("sk-or-[A-Za-z0-9-]+").matcher(apiKey);
+        return key.find() ? key.group() : apiKey.strip();
     }
 
     // ------------------------------------------------------------------ configuration

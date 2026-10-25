@@ -1,7 +1,7 @@
 package io.pillopl.assistant;
 
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
@@ -24,8 +24,9 @@ public class OpenRouterClient implements ChatEngine {
     private volatile Instant cachedAt;
 
     public OpenRouterClient() {
-        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(15));
+        // JDK HttpClient: HttpURLConnection gubi treść odpowiedzi 401 przy POST (zostawało samo „OpenRouter 401: ”)
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(15)).build());
         factory.setReadTimeout(Duration.ofMinutes(5));
         this.http = RestClient.builder().baseUrl(BASE).requestFactory(factory)
                 .defaultHeader("X-Title", "campsite-power - asystent migracji")
@@ -112,6 +113,39 @@ public class OpenRouterClient implements ChatEngine {
         return 0;
     }
 
+    /**
+     * Skrót klucza jak na liście kluczy OpenRouter ({@code sk-or-v1-550...7b5}) i jego długość: wystarczy, żeby
+     * porównać z kluczem w panelu, a nie zdradza klucza.
+     */
+    static String fingerprint(String apiKey) {
+        if (apiKey == null) {
+            return "(brak)";
+        }
+        String k = apiKey.trim();
+        String odd = k.chars().anyMatch(c -> c <= ' ' || c > '~') ? ", zawiera spacje albo nietypowe znaki" : "";
+        return (k.length() > 15 ? k.substring(0, 12) + "..." + k.substring(k.length() - 3) : "(za krótki)")
+                + " (" + k.length() + " znaków" + odd + ")";
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public String checkKey(String apiKey) {
+        try {
+            Map<String, Object> data = (Map<String, Object>) http.get().uri("/key")
+                    .header("Authorization", "Bearer " + apiKey).retrieve().body(Map.class).get("data");
+            Map<String, Object> budget = (Map<String, Object>) data.get("effective_budget");
+            return "klucz " + fingerprint(apiKey) + " działa: etykieta " + data.get("label") + ", limit klucza "
+                    + data.get("limit_remaining") + " z " + data.get("limit")
+                    + (budget == null ? "" : ", budżet " + budget.get("scope") + " zostało " + budget.get("remaining_usd")
+                    + " z " + budget.get("limit_usd") + " USD");
+        } catch (RestClientResponseException e) {
+            return "klucz " + fingerprint(apiKey) + " ODRZUCONY: " + e.getStatusCode().value() + " "
+                    + e.getResponseBodyAsString();
+        } catch (RuntimeException e) {
+            return "klucz " + fingerprint(apiKey) + ": nie udało się sprawdzić (" + e.getMessage() + ")";
+        }
+    }
+
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> chat(String apiKey, Map<String, Object> body) {
@@ -131,8 +165,9 @@ public class OpenRouterClient implements ChatEngine {
                 throw new AssistantRefused("Klucz OpenRouter wyczerpał swój budżet albo kredyty (odpowiedź " + e.getStatusCode().value()
                         + "). Asystent nie ruszy, dopóki właściciel klucza go nie doładuje; dane i propozycje zostają.");
             }
-            throw new IllegalStateException("OpenRouter " + e.getStatusCode().value() + ": "
-                    + (answer.length() > 500 ? answer.substring(0, 500) + "…" : answer));
+            String why = answer.isBlank() ? "(pusta odpowiedź)" : answer.length() > 500 ? answer.substring(0, 500) + "…" : answer;
+            throw new IllegalStateException("OpenRouter " + e.getStatusCode().value() + ": " + why
+                    + (e.getStatusCode().value() == 401 ? "; klucz " + fingerprint(apiKey) : ""));
         }
     }
 }
