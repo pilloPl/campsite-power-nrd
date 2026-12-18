@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness Lens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="siatka-tlo" aria-hidden="true"></div>
+
+<header class="naglowek">
+  <div class="logo"><span class="logo-znak">▞</span> harness lens</div>
+  <div class="zrodlo">
+    <label>recording <select id="nagrania"></select></label>
+    <button id="na-zywo" class="przelacznik" title="Current session from the proxy; turn off to pick a recording (L)">● live</button>
+  </div>
+  <div class="opcje">
+    <label class="metafora-wybor" title="The same scene told as a different story: for non-technical people">metaphor <select id="metafora"></select></label>
+    <button id="widok-tabela" class="przelacznik" aria-pressed="false" title="Request table: real time and tokens (T)">table</button>
+    <button id="pokazowy" class="przelacznik" title="Blur content (P)">demo mode</button>
+    <button id="motyw" class="przelacznik" title="Light / dark">light</button>
+  </div>
+</header>
+
+<nav class="warstwy" id="warstwy" aria-label="Layers"></nav>
+
+<main class="uklad">
+  <aside class="log" aria-label="Log">
+    <h2 id="log-naglowek">log</h2>
+    <ol id="log"></ol>
+  </aside>
+
+  <section class="scena-kontener">
+    <div class="rozdzial" id="rozdzial"></div>
+    <div class="scena-ramka">
+      <svg id="scena" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Scene: human, harness and model"></svg>
+      <div class="zoom-info" id="zoom-info" hidden>Esc: back to full view</div>
+    </div>
+    <div class="tabela-ramka" id="tabela" hidden></div>
+    <div class="narracja" id="narracja" aria-live="polite"></div>
+    <div class="sterowanie">
+      <button id="krok-wstecz" title="Previous step (↑)">⏮</button>
+      <button id="etap-wstecz" title="Previous stage (←)">◂ stage</button>
+      <button id="graj" class="przelacznik" aria-pressed="false" title="Mode: manual (arrows) or auto (next stage at the set speed). Space toggles.">manual</button>
+      <button id="etap-dalej" title="Next stage (→)">stage ▸</button>
+      <button id="krok-dalej" title="Next step (↓)">⏭</button>
+      <label class="tempo" title="Duration of one stage">speed <input type="range" id="tempo" min="600" max="5000" step="200"> <span id="tempo-wart"></span></label>
+      <span id="pozycja" class="pozycja"></span>
+    </div>
+    <div class="os" id="os" aria-label="Step timeline"></div>
+  </section>
+
+  <aside class="inspektor" id="inspektor-panel" aria-label="Details" hidden>
+    <div class="okruszki"><span id="okruszki"></span><button id="zamknij" title="Close (Esc)">✕</button></div>
+    <p class="most" id="most" hidden></p>
+    <div class="inspektor-tresc" id="inspektor-tresc"></div>
+  </aside>
+</main>
+
+<footer class="stopka">
+  <span class="pomoc">←/→ stage · ↑/↓ step · space play · T table · PgUp/PgDn chapter <span class="tylko-technicznie">· 1–9 layers · 0 all off</span> · click = details</span>
+  <span class="nasluch" id="nasluch"><span class="spinner"></span> <span id="nasluch-tekst">loading</span></span>
+</footer>
+
+<script src="lens-bundle.js"></script>
+</body>
+</html>

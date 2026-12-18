@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Archaeology with AI</title>
+<style>
+:root {
+  --bg: #141414; --bg2: #1b1b1a; --bg3: #232322; --fg: #e9e8e3; --fg2: #b9b8b2; --muted: #7d7c77; --line: #3a3a37;
+  --accent: #b59cff;
+  --c-system: #7aa2ff; --c-tools: #f2b45a; --c-msg: #6fd3a6; --c-hook: #ff9f43; --c-cache: #9fd8ff; --c-web: #e58cff;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--mono); overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
+.slide { position: absolute; inset: 0; padding: 72px 88px; display: none; flex-direction: column; }
+.slide.active { display: flex; }
+.slide.center { justify-content: center; }
+h1 { font-size: 72px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+h2 { font-size: 44px; font-weight: 600; margin: 0 0 40px; }
+ul.b { margin: 0; padding-left: 36px; font-size: 32px; line-height: 1.5; }
+ul.b li { margin-bottom: 14px; }
+.contract { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 56px; font-size: 24px; line-height: 1.4; }
+.contract h3 { font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0 0 14px; }
+.contract ul { margin: 0 0 36px; padding-left: 26px; }
+.contract li { margin-bottom: 12px; }
+ul.b.small { font-size: 24px; columns: 2; column-gap: 64px; }
+ul.b.small li { break-inside: avoid; margin-bottom: 10px; }
+
+/* poll slide */
+.poll { display: grid; grid-template-columns: 1fr 380px; gap: 36px; flex: 1; min-height: 0; }
+.scene { background: var(--bg2); border: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.scene svg { width: 100%; flex: 1; min-height: 0; display: block; }
+.qs { border-left: 1px solid var(--line); padding-left: 28px; font-size: 21px; line-height: 1.45; }
+.qs ol { margin: 0; padding-left: 28px; }
+.qs li { margin-bottom: 22px; }
+
+svg text { font-family: var(--mono); fill: var(--fg); }
+.box { fill: var(--bg3); stroke: var(--line); stroke-width: 2; transition: stroke .2s; }
+.box.on { stroke: var(--fg); stroke-width: 3; }
+.box.harness.on { stroke: var(--c-tools); }
+.box.llm.on { stroke: var(--accent); }
+.label { font-size: 26px; font-weight: 600; }
+.dot { fill: var(--c-msg); }
+.status { font-size: 18px; fill: var(--c-tools); }
+.ask { font-size: 20px; fill: var(--c-msg); }
+.loop { font-size: 44px; fill: var(--muted); }
+.slide.lens { padding: 24px 32px 16px; }
+.slide.lens iframe { flex: 1; width: 100%; border: 1px solid var(--line); background: var(--bg); }
+.repo { margin: 28px 0 0; font-size: 28px; }
+.repo a { color: var(--accent); }
+.cap { margin: 12px 0 0; font-size: 20px; color: var(--fg2); }
+.cap a { color: var(--accent); }
+.slide.qa { padding: 48px 72px 24px; }
+.slide.qa h2 { font-size: 34px; margin: 0 0 10px; }
+.ans { font-size: 24px; color: var(--c-msg); margin: 0 0 22px; }
+.lensbox { width: 1248px; height: 702px; overflow: hidden; border: 1px solid var(--line); transition: opacity .5s; }
+.lensbox iframe { width: 1600px; height: 900px; border: 0; transform: scale(.78); transform-origin: 0 0; }
+/* a slide with a drawing: step 0 shows the drawing big, step 1 shrinks it to a corner and shows the lens */
+.flow { position: absolute; left: 600px; top: 150px; width: 400px; transition: left .6s ease, top .6s ease, width .6s ease, opacity .6s; }
+.qa:has(.flow)[data-step="0"] .lensbox { opacity: 0; }
+/* a slide with a side table: step 1 shrinks the lens and shows the table next to it */
+.lensbox, .lensbox iframe { transition: width .6s ease, height .6s ease, transform .6s ease, opacity .5s; }
+.qa.at-last:has(.side) .lensbox { width: 900px; height: 506px; }
+.qa.at-last:has(.side) .lensbox iframe { transform: scale(.5625); }
+.reveal { opacity: 0; transition: opacity .6s ease .1s; }
+.reveal.on { opacity: 1; }
+.side { position: absolute; left: 1010px; top: 300px; width: 520px; opacity: 0; transition: opacity .6s ease .2s; }
+.qa.at-last .side { opacity: 1; }
+.side table { border-collapse: collapse; width: 100%; font-size: 21px; }
+.side th { color: var(--muted); font-weight: 500; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; text-align: right; padding: 0 0 10px 14px; }
+.side th:first-child, .side td:first-child { text-align: left; padding-left: 0; }
+.side td { text-align: right; padding: 10px 0 10px 14px; border-top: 1px solid var(--line); }
+.side tr.hot td { color: var(--c-cache); font-weight: 600; }
+.qa:not([data-step="0"]) .flow { left: 1445px; top: 24px; width: 120px; opacity: .85; }
+.flow svg { width: 100%; height: auto; }
+/* a lens tour: the comment of the current stop and its number (the deck script switches them) */
+.stops { position: absolute; left: 72px; right: 72px; bottom: 6px; display: flex; gap: 16px; align-items: baseline; font-size: 21px; }
+.slide.qa:has(.tall) .stops { left: 104px; right: auto; bottom: 44px; max-width: 880px; padding: 12px 18px; background: rgba(20,20,20,.94); border: 1px solid var(--line); border-left: 4px solid var(--accent); font-size: 22px; line-height: 1.35; }
+.slide.qa:has(.tall)[data-step="0"]:has(.flow) .stops { display: none; }
+.stopnr { color: var(--muted); font-size: 17px; flex: none; }
+.stopcap { display: none; margin: 0; color: var(--fg); }
+.stopcap.on { display: block; }
+.flow text { font-family: var(--mono); }
+.fb { fill: var(--bg3); stroke: var(--fg2); stroke-width: 1.5; }
+.fb.llm { stroke: var(--accent); } .fb.harness { stroke: var(--c-tools); } .fb.tools { stroke: var(--c-msg); } .fb.end-b { stroke: var(--fg); }
+.ft { fill: var(--fg); font-size: 17px; font-weight: 600; }
+.fs { fill: var(--fg2); font-size: 13px; }
+.fl { fill: var(--fg2); font-size: 15px; }
+.fh { fill: var(--muted); font-size: 14px; letter-spacing: .1em; }
+.fy { fill: var(--fg2); font-size: 15px; }
+.floop { fill: var(--muted); font-size: 30px; }
+.fa { stroke: var(--fg2); stroke-width: 1.5; fill: none; }
+.lensbox.tall { width: 1440px; height: 810px; }
+.lensbox.tall iframe { transform: scale(.9); }
+.slide.qa:has(.tall) { padding: 28px 80px 20px; }
+.slide.qa:has(.tall) h2 { font-size: 26px; margin-bottom: 12px; }
+ol.b { margin: 0; padding-left: 44px; font-size: 30px; line-height: 1.5; }
+ol.b li { margin-bottom: 18px; }
+.slide.center ul.b { margin-top: 36px; color: var(--fg2); }
+.cat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.card { border: 1px solid var(--line); background: var(--bg2); padding: 20px 24px; }
+.card h3 { margin: 0 0 4px; font-size: 26px; color: var(--accent); }
+.card .how { margin: 0 0 4px; font-size: 19px; color: var(--fg2); }
+.card .where { margin: 14px 0 6px; font-size: 15px; color: var(--muted); letter-spacing: .06em; }
+.card pre { margin: 0; font-family: var(--mono); font-size: 17px; line-height: 1.4; color: var(--fg); white-space: pre; overflow: hidden; }
+/* task slides (participants work now): a thin accent bar and a small badge */
+.slide[data-id="sniff"], .slide[data-id="where"], .slide[data-id="awareness"], .slide[data-id="clients"], .slide[data-id="tests"], .slide[data-id="tests-wf"], .slide[data-id="graph-task"] { border-left: 10px solid var(--accent); }
+.slide[data-id="sniff"]::after, .slide[data-id="where"]::after, .slide[data-id="awareness"]::after, .slide[data-id="clients"]::after, .slide[data-id="tests"]::after, .slide[data-id="tests-wf"]::after, .slide[data-id="graph-task"]::after { content: '🛠 your turn'; position: absolute; top: 28px; right: 40px; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.task .kicker { margin: 0 0 10px; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.task h2 { max-width: 1400px; }
+.task-body { display: flex; gap: 56px; align-items: center; margin-top: 24px; }
+.task .out { font-size: 28px; line-height: 1.4; }
+.task .out p { margin: 0 0 8px; }
+.task .out ul ul { margin: 6px 0 0; padding-left: 34px; font-size: 24px; color: var(--fg2); list-style: '– '; }
+.dogs { display: block; flex: none; width: 760px; height: 300px; margin: 0; background: #fff; border-radius: 6px; padding: 10px 0; }
+.dogs .ink path, .dogs .ink circle { stroke: #111; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.dogs .ink .fill { fill: #fff; }
+.dogs .ink .thin { stroke-width: 3.5; }
+.dogs .ink .dot { fill: #111; stroke: none; }
+.dogs .aim circle, .dogs .aim path { stroke: #d33; stroke-width: 4; fill: none; }
+.dogs.wide { width: 1300px; height: 520px; margin: 24px auto 0; }
+.dogs .conv path { marker-end: url(#ar-conv); }
+.dogs .lbl { font: 700 28px var(--mono); fill: #111; stroke: none; }
+table.runs { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 23px; line-height: 1.35; }
+table.runs th { text-align: left; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 0 18px 10px 0; border-bottom: 1px solid var(--line); }
+table.runs td { vertical-align: top; padding: 16px 18px 16px 0; border-bottom: 1px solid var(--line); }
+table.runs td:first-child { width: 40%; font-size: 19px; } table.runs td:last-child { width: 26%; color: var(--fg2); }
+table.runs a { color: var(--accent); }
+table.runs.how { font-size: 20px; margin-top: 18px; } table.runs.how td { padding: 10px 18px 10px 0; }
+table.runs.how td:first-child { width: 20%; font-size: 20px; color: var(--fg); font-weight: 600; } table.runs.how td:last-child { width: 17%; font-size: 18px; }
+.slide[data-id="ct-how"] .lead-note { margin-top: 22px; font-size: 22px; color: var(--fg2); }
+table.cmp { font-size: 21px; margin-top: 16px; } table.cmp td { padding: 10px 18px 10px 0; }
+table.cmp td:first-child { width: 26%; font-size: 18px; color: var(--muted); } table.cmp td:last-child { width: 40%; color: var(--fg); }
+table.cmp .bad { color: #ff6b6b; }
+.dogs .zoom path, .dogs .zoom circle { vector-effect: non-scaling-stroke; }
+.dogs .aim.big circle, .dogs .aim.big path { stroke-width: 6; }
+.dogs .dash { stroke-dasharray: 8 8; }
+.dogs .arrow { color: var(--ink, #111); }
+.task:has(.dogs[viewBox="0 -24 940 390"]) .dogs { width: 900px; }
+table.lenses { font-size: 18px; margin-top: 18px; } table.lenses td:first-child { width: 13%; } table.lenses td:last-child { width: 38%; }
+table.lenses td.res a { color: var(--fg); text-decoration-color: var(--accent); }
+.note { margin-top: 26px; font-size: 22px; line-height: 1.45; color: var(--fg2); max-width: 1380px; }
+.note b { color: var(--accent); }
+.flowline { font-size: 19px; line-height: 1.5; color: var(--muted); margin: 14px 0 18px; max-width: 1420px; }
+ul.heur li { font-size: 22px; line-height: 1.35; margin-bottom: 9px; }
+.lead-note { font-size: 20px; color: var(--muted); margin: 6px 0 0; }
+table.lenses tr.has-note td { border-bottom: none; }
+table.lenses tr.rownote:not(.on) { display: none; }
+table.lenses tr.has-note:not(:has(+ tr.on)) td { border-bottom: 1px solid var(--line); }
+table.lenses tr.rownote td { padding-top: 0; font-size: 18px; color: var(--fg2); line-height: 1.4; }
+table.lenses tr.rownote b { color: var(--accent); }
+table.lenses tr.has-sub td { border-bottom: none; padding-bottom: 6px; }
+table.lenses tr.sublens td { padding-top: 6px; color: var(--fg2); }
+table.lenses tr.sublens td:first-child { padding-left: 30px; white-space: nowrap; }
+table.lenses tr.sublens .sub { color: var(--accent); margin-right: 4px; }
+/* the graph around one method, command by command (task 5 debrief) */
+.gw { --hot: #ff8f6b; margin-top: -6px; }
+.pg.gw .n text { font-size: 15px; } .pg.gw .lb { font-size: 14px; }
+.pg .e.st { stroke: var(--fg2); } .pg .e.llm { stroke: var(--c-tools); } .pg .mk.llm { fill: var(--c-tools); } .pg .lb.llm { fill: var(--c-tools); }
+.pg .n.target rect { stroke: var(--accent); stroke-width: 2.6; fill: #2a2440; } .pg .n.target text { font-weight: 600; font-size: 16px; }
+.pg .n.gap rect { stroke: var(--muted); stroke-dasharray: 2 5; fill: none; } .pg .n.gap text { fill: var(--muted); }
+.pg .ring { fill: none; stroke: var(--hot); stroke-width: 1.6; stroke-dasharray: 6 4; } .pg .lb.hot { fill: var(--hot); }
+.pg .bd.ok rect { stroke: var(--c-msg); } .pg .bd.ok text { fill: var(--c-msg); }
+.gw .cmd { font-size: 19px; fill: var(--accent); } .gw .cmd.plain { fill: var(--muted); } .gw .res { font-size: 19px; fill: var(--fg2); }
+table.ab { border-collapse: collapse; width: 100%; font-size: 26px; margin-top: 30px; }
+table.ab th { text-align: left; color: var(--muted); font-weight: 500; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; padding: 0 24px 14px 0; }
+table.ab td { padding: 20px 24px 20px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.ab td:first-child { width: 46%; color: var(--fg2); } table.ab td.good { color: var(--c-msg); font-weight: 600; } table.ab td.bad { color: #ff8f6b; font-weight: 600; }
+.slide[data-id="gw-ab"] .lead-note { margin-top: 28px; font-size: 20px; color: var(--muted); }
+.ph3 { display: flex; gap: 24px; margin-top: -12px; --tel: #6fd3b0; --hot: #ff8f6b; }
+.ph { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--bg2); padding: 18px 22px 10px; }
+.ph-n { margin: 0 0 6px; font-size: 28px; font-weight: 600; }
+.ph-w { margin: 0 0 8px; font-size: 19px; line-height: 1.35; color: var(--fg2); min-height: 77px; }
+.pg { display: block; width: 100%; height: auto; }
+.pg .n rect { fill: var(--bg3); stroke: var(--fg2); stroke-width: 1.4; } .pg .n text { fill: var(--fg); font-size: 15px; }
+.pg .n.ghost rect { stroke: var(--muted); stroke-dasharray: 5 4; fill: none; } .pg .n.ghost text { fill: var(--muted); }
+.pg .n.rule rect { stroke: var(--accent); } .pg .n.tel rect { stroke: var(--tel); }
+.pg .e { fill: none; stroke-width: 1.8; stroke: var(--fg2); } .pg .e.rule { stroke: var(--accent); stroke-dasharray: 7 4; } .pg .e.tel { stroke: var(--tel); }
+.pg .e.dead { stroke: var(--muted); stroke-dasharray: 2 5; }
+.pg .mk { fill: var(--fg2); } .pg .mk.rule { fill: var(--accent); } .pg .mk.tel { fill: var(--tel); } .pg .mk.dead { fill: var(--muted); }
+.pg .lb { font-size: 13px; } .pg .lb.rule { fill: var(--accent); } .pg .lb.dead { fill: var(--muted); }
+.pg .bd rect { fill: var(--bg); stroke-width: 1.2; } .pg .bd text { font-size: 12px; }
+.pg .bd.tel rect { stroke: var(--tel); } .pg .bd.tel text { fill: var(--tel); } .pg .bd.hot rect { stroke: var(--hot); } .pg .bd.hot text { fill: var(--hot); }
+.tags { margin-top: 24px; font-size: 22px; --tel: #6fd3b0; --hot: #ff8f6b; } .tags p { margin: 0 0 12px; } .tags .tg-h { color: var(--fg2); margin-bottom: 16px; }
+.tags .tg-h b { color: var(--accent); }
+.tg-w { display: inline-block; width: 150px; color: var(--muted); font-size: 20px; }
+.tg { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 3px 14px; margin-right: 10px; font-size: 20px; }
+.tg.hot { border-color: var(--hot); color: var(--hot); } .tg.tel { border-color: var(--tel); color: var(--tel); } .tg.rule { border-color: var(--accent); color: var(--accent); }
+.tg.st { border-color: var(--fg2); } .tg.dead { border-style: dotted; color: var(--muted); }
+.code-pair { display: flex; gap: 40px; align-items: flex-start; margin-top: 22px; }
+.codebox { background: #0b0b0b; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; font-size: 17px; line-height: 1.5; color: var(--fg); margin: 0; white-space: pre; }
+.codebox.small { font-size: 15px; }
+.codebox .cm { color: var(--muted); } .codebox .t { color: var(--muted); } .codebox .hit { color: #ff6b6b; font-weight: 600; }
+ul.who li { font-size: 24px; margin-bottom: 10px; }
+.telem { margin-top: 22px; } .tl-h { font-size: 20px; margin: 0 0 10px; color: var(--fg2); } .tl-n { font-size: 20px; margin: 12px 0 0; color: var(--accent); }
+
+.gq-svg { width: 100%; height: auto; margin-top: 6px; }
+.gq-svg .island { fill: rgba(220,60,60,.07); stroke: #d33; stroke-width: 2; stroke-dasharray: 6 6; }
+.gq-svg .island-l { fill: #d33; font-size: 18px; text-anchor: middle; }
+.gq-svg .nd rect { fill: #1c1c1c; stroke-width: 2; stroke: color-mix(in srgb, #555, #f5c542 calc(100% * min(var(--hl, 0), 1))); }
+.gq-svg .nd.tbl rect { stroke-dasharray: 4 3; }
+.gq-svg .nd text { fill: var(--fg); font-size: 16px; text-anchor: middle; }
+.gq-svg .ed { stroke-width: 2; fill: none; stroke: color-mix(in srgb, #555, #f5c542 calc(100% * min(var(--hl, 0), 1))); }
+.gq-svg .extra { opacity: 0; transition: opacity .3s; }
+.gq-svg .lab { fill: #f5c542; font-size: 16px; text-anchor: middle; }
+.gq-svg .ex1.lab { text-anchor: start; fill: #ff6b6b; }
+.gq-svg #trig { stroke: #ff6b6b; stroke-dasharray: 8 6; }
+.slide[data-id="gq"]:not([data-step="0"]) .gq-svg .nd { opacity: calc(.4 + .6 * min(var(--hl, 0), 1)); }
+.slide[data-id="gq"]:not([data-step="0"]) .gq-svg .ed:not(.extra) { opacity: calc(.3 + .7 * min(var(--hl, 0), 1)); }
+.slide[data-id="gq"][data-step="1"] .nX rect { stroke: #ff6b6b; }
+.slide[data-id="gq"] .q { font-size: 27px; line-height: 1.35; margin: 4px 0 0; min-height: 74px; }
+.slide[data-id="gq"] .qi { font-size: 40px; margin-right: 18px; vertical-align: -6px; }
+.slide[data-id="gq"] .q.reveal { opacity: 1; transition: none; }
+.slide[data-id="gq"] .q { display: none; }
+.slide[data-id="gq"][data-step="0"] .q0 { display: block; }
+.slide[data-id="gq"][data-step="1"] .q.reveal:nth-of-type(3) { display: block; }
+.slide[data-id="gq"][data-step="1"] .nX { --hl: 1; }
+.slide[data-id="gq"][data-step="1"] .ex1 { opacity: 1; }
+.slide[data-id="gq"][data-step="2"] .q.reveal:nth-of-type(4) { display: block; }
+.slide[data-id="gq"][data-step="2"] .nE1, .slide[data-id="gq"][data-step="2"] .nE2, .slide[data-id="gq"][data-step="2"] .nE4, .slide[data-id="gq"][data-step="2"] #eE1A, .slide[data-id="gq"][data-step="2"] #eAS, .slide[data-id="gq"][data-step="2"] #eSG, .slide[data-id="gq"][data-step="2"] #eE2C, .slide[data-id="gq"][data-step="2"] #eCS, .slide[data-id="gq"][data-step="2"] #eE4D, .slide[data-id="gq"][data-step="2"] #eDG, .slide[data-id="gq"][data-step="2"] .nA, .slide[data-id="gq"][data-step="2"] .nC, .slide[data-id="gq"][data-step="2"] .nS, .slide[data-id="gq"][data-step="2"] .nD, .slide[data-id="gq"][data-step="2"] .nG { --hl: 1; }
+.slide[data-id="gq"][data-step="2"] .ex2 { opacity: 1; }
+.slide[data-id="gq"][data-step="3"] .q.reveal:nth-of-type(5) { display: block; }
+.slide[data-id="gq"][data-step="3"] .nS { --hl: 1; }
+.slide[data-id="gq"][data-step="3"] .ex3 { opacity: 1; }
+.slide[data-id="gq"][data-step="4"] .q.reveal:nth-of-type(6) { display: block; }
+.slide[data-id="gq"][data-step="4"] .nE2, .slide[data-id="gq"][data-step="4"] #eE2C, .slide[data-id="gq"][data-step="4"] .nC, .slide[data-id="gq"][data-step="4"] #eCS, .slide[data-id="gq"][data-step="4"] .nS, .slide[data-id="gq"][data-step="4"] #eSG, .slide[data-id="gq"][data-step="4"] .nG { --hl: 1; }
+.slide[data-id="gq"][data-step="4"] .ex4 { opacity: 1; }
+.slide[data-id="gq"][data-step="5"] .q.reveal:nth-of-type(7) { display: block; }
+.slide[data-id="gq"][data-step="5"] .nT, .slide[data-id="gq"][data-step="5"] .nR { --hl: 1; }
+.slide[data-id="gq"][data-step="5"] .ex5 { opacity: 1; }
+table.g3 { font-size: 18px; } table.g3 td:first-child { width: 12%; } table.g3 a { color: var(--fg); text-decoration-color: var(--accent); }
+.slide[data-id="graphs3"] .lead-note a { color: var(--accent); }
+.wf { width: 100%; margin-top: 10px; }
+.wf .reveal { opacity: 0; transition: opacity .3s; }
+.wf .reveal.on { opacity: 1; }
+.advl { list-style: none; padding: 0; margin-top: 26px; font-size: 25px; line-height: 1.4; }
+.advl li { margin-bottom: 18px; padding-left: 64px; position: relative; color: var(--fg2); }
+.advl li b { color: var(--fg); margin-right: 8px; }
+.advl .ai { position: absolute; left: 0; top: -4px; font-size: 38px; }
+.advq { font-size: 28px; line-height: 1.4; margin-top: 18px; }
+.advq li { margin-bottom: 14px; }
+.advq li.reveal:not(.on) { opacity: 0; }
+.wfvid { width: 1060px; max-height: 590px; margin-top: 12px; border-radius: 10px; background: #000; align-self: center; }
+.wfwrap { display: flex; gap: 40px; margin-top: 22px; }
+.wfcol { display: flex; flex-direction: column; gap: 12px; width: 560px; }
+.wfs { font: inherit; text-align: left; font-size: 24px; color: var(--fg); background: #1b1b1a; border: 3px solid #b59cff; border-radius: 14px; padding: 14px 18px; cursor: pointer; }
+.wfs small { display: block; font-size: 16px; color: var(--muted); margin-top: 4px; }
+.wfs.det { border-color: #6fd3a6; } .wfs.you { border-color: #e9e8e3; } .wfs.mix { border-image: linear-gradient(90deg, #6fd3a6, #b59cff) 1; }
+.wfs.cur { background: #2a2a28; }
+.wfleg { display: flex; gap: 18px; font-size: 15px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+.wfleg .l::before { content: ''; display: inline-block; width: 12px; height: 12px; border: 3px solid #b59cff; margin-right: 6px; vertical-align: -2px; }
+.wfleg .l.det::before { border-color: #6fd3a6; } .wfleg .l.you::before { border-color: #e9e8e3; } .wfleg .l.mix::before { border-color: #6fd3a6 #b59cff #b59cff #6fd3a6; }
+.wfdet { flex: 1; font-size: 24px; line-height: 1.45; }
+.wfd { display: none; } .wfd.on { display: block; }
+.wfd h3 { font-size: 32px; margin: 0 0 10px; } .wfd .who { color: var(--fg2); font-size: 20px; }
+.wfd .g { color: #6fd3a6; } .wfd .y { color: #ffd166; } .wfd .lk a, .wfdet .lk a { color: var(--accent); }
+.wfdet .hint { color: var(--fg2); }
+.tree-img.small { width: 820px; margin-top: 0; }
+.tree-img { display: block; width: 100%; margin-top: 18px; border-radius: 14px; }
+table.lenses .todo { color: var(--muted); }
+table.runs tr.ukryty td { visibility: hidden; }
+ul.strike li { text-decoration: line-through; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.dogs .hand { font: 600 26px "Comic Sans MS", "Chalkboard SE", cursive; fill: #d33; stroke: none; }
+.kicker { margin: 0 0 10px; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.bubbles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 26px; margin-top: 22px; }
+.bub { position: relative; border: 2px solid var(--fg2); border-radius: 20px; padding: 12px 16px 10px; }
+.bub::after { content: ""; position: absolute; left: 34px; bottom: -16px; width: 26px; height: 26px; background: var(--bg); border-right: 2px solid var(--fg2); border-bottom: 2px solid var(--fg2); transform: skewX(-25deg) rotate(45deg); }
+.bub p { margin: 0 0 6px; font-size: 17px; line-height: 1.35; }
+.bub span { font-size: 14px; color: var(--muted); }
+.goal { margin-top: 30px; font-size: 32px; }
+.goal b { color: var(--accent); }
+code { font-family: var(--mono); color: var(--accent); }
+.gl { display: grid; grid-template-columns: 300px 1fr; gap: 10px 32px; margin: 0; font-size: 21px; line-height: 1.3; }
+.gl dt { color: var(--accent); font-weight: 600; }
+.gl dd { margin: 0; color: var(--fg); }
+.wire.arc { stroke: var(--muted); }
+.wire { stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <section class="slide center" data-id="title">
+    <h1>Legacy Archaeology with AI</h1>
+  </section>
+
+  <section class="slide" data-id="prep">
+    <h2>Before we start</h2>
+    <ul class="b">
+      <li><code>git pull</code> in the system repo</li>
+      <li><code>git -C .claude/skills fetch</code>: the skills got updated</li>
+      <li><code>npm install -g @colbymchenry/codegraph</code>: a code index we'll use later</li>
+      <li><code>python3 -m venv ~/.venvs/graphs &amp;&amp; ~/.venvs/graphs/bin/pip install networkx pyyaml</code>: for one skill on day 1</li>
+      <li>Claude Code, Git, Node.js 22+ installed</li>
+      <li>The system repo cloned, history there</li>
+      <li>The system runs locally on your machine</li>
+    </ul>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/before-the-training/">pillopl.github.io/campsite-power-nrd/before-the-training</a></p>
+  </section>
+
+  <section class="slide" data-id="board">
+    <h2>Our board</h2>
+    <ul class="b">
+      <li>Open the board</li>
+      <li>Add a sticky note with your name</li>
+    </ul>
+    <p class="repo"><a href="https://us02whiteboard.zoom.us/wb/db/UyTluU7VS4SemBvX-s_Vjg/p/97816156635136">Our board on Zoom Whiteboard</a> (the link is also at the top of the tasks page: <a href="https://pillopl.github.io/campsite-power-nrd/">pillopl.github.io/campsite-power-nrd</a>)</p>
+  </section>
+
+  <section class="slide" data-id="intro">
+    <h2>Intro round</h2>
+    <ul class="b">
+      <li>Name and surname</li>
+      <li>Position</li>
+      <li>Have you used Claude before?</li>
+      <li>The biggest thing you've let an AI agent do on real code, and how it went</li>
+      <li>One question about AI in an old system you want answered by the end of day two</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="contract">
+    <h2>Training contract</h2>
+    <div class="contract">
+      <div>
+        <h3>Starting point</h3>
+        <ul>
+          <li>We start from different places</li>
+          <li>Understanding the system is the bigger lever</li>
+          <li>We learn an approach that works with any tool</li>
+          <li>Every task works without its skill</li>
+        </ul>
+        <h3>Remote</h3>
+        <ul>
+          <li>Cameras on</li>
+          <li>Mics muted; I may mute you</li>
+          <li>Camera off after a break? Write "back" in the chat</li>
+          <li>Breaks: I'll say when we're back</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How we work</h3>
+        <ul>
+          <li>First names</li>
+          <li>No stupid questions</li>
+          <li>One answer: I wait until one of you answers</li>
+          <li>E.L.M.O.: Enough, Let's Move On</li>
+          <li>Las Vegas</li>
+          <li>Feedback as we go</li>
+          <li>Notes available after the training</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tasks, skills, tokens</h3>
+        <ul>
+          <li>Groups of 2–3, one driver when tokens run low</li>
+          <li>Concepts; finished implementations wait on a branch</li>
+          <li>AI is not a cure-all ;)</li>
+          <li>Tasks are messy on purpose</li>
+          <li>A big system, one simulated path</li>
+          <li>We simulate the business: at checkpoints I set the result for everyone</li>
+          <li>Skills: fast modes, pulled from git step by step, expect glitches</li>
+          <li>Tokens: we have limits. Opus 5.5</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" id="poll-slide" data-id="poll">
+    <h2>You press Enter. What happens?</h2>
+    <div class="poll">
+      <div class="scene" id="scene">
+        <svg viewBox="0 0 1120 400" id="svg">
+          <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7d7c77"/></marker></defs>
+          <path class="wire" id="w-in" d="M240 200 H430" />
+          <path class="wire arc" id="w-go" d="M690 175 C750 95, 820 95, 880 175" marker-end="url(#arr)" />
+          <path class="wire arc" id="w-back" d="M880 225 C820 305, 750 305, 690 225" marker-end="url(#arr)" />
+          <text class="loop" x="785" y="215" text-anchor="middle">↻</text>
+          <rect class="box" id="b-you" x="40" y="130" width="200" height="140" rx="6" />
+          <text class="label" x="140" y="200" text-anchor="middle">You</text>
+          <text class="ask" id="ask" x="40" y="108">"What's Nordea's share price today?"</text>
+          <text class="status" id="status" x="140" y="240" text-anchor="middle"></text>
+          <rect class="box harness" id="b-cc" x="430" y="130" width="260" height="140" rx="6" />
+          <text class="label" x="560" y="209" text-anchor="middle">Claude Code</text>
+          <rect class="box llm" id="b-llm" x="880" y="130" width="200" height="140" rx="6" />
+          <text class="label" x="980" y="209" text-anchor="middle">LLM</text>
+          <circle class="dot" id="dot" r="10" cx="240" cy="200" style="display:none" />
+        </svg>
+      </div>
+      <aside class="qs">
+        <ol>
+          <li>What makes Claude Code an agent rather than a chat?</li>
+          <li>Who ends the loop?</li>
+          <li>Who decides that e.g. a file is opened or the internet is called?</li>
+          <li>3rd call to the LLM: what does it receive?</li>
+          <li>LLM: Opus → Sonnet. What changes?</li>
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="slide center tool" data-id="lens-title">
+    <h1>harness-lens</h1>
+    <p class="repo"><a href="https://github.com/pilloPl/legacy-ai-skille/tree/main/harness-lens">github.com/pilloPl/legacy-ai-skille/tree/main/harness-lens</a></p>
+  </section>
+
+  <section class="slide lens" data-id="lens">
+    <iframe src="harness-lens/index.html" title="harness-lens"></iframe>
+    <p class="cap">Tool: <a href="https://github.com/pilloPl/legacy-ai-skille/tree/main/harness-lens">harness-lens</a></p>
+  </section>
+
+  <section class="slide qa" data-id="q1" data-step="0" data-stops="5">
+    <h2>What makes Claude Code an agent rather than a chat?</h2>
+    <p class="ans">B · It calls tools in a loop until the task is done</p>
+    <div>
+      <div class="lensbox"><iframe src="harness-lens/index.html?warstwy=narzedzia&amp;trasa=1:wysylka;1:analiza*odpowiedz;1:petla*wykonanie;2:petla*wykonanie;3:koniec*odpowiedz" loading="lazy" title="harness-lens"></iframe></div>
+      <aside class="flow"><svg viewBox="0 0 360 560"><defs><marker id="fa-q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b9b8b2"/></marker></defs>
+<text class="fh" x="0" y="28" text-anchor="start">CHAT</text>
+<rect class="fb " x="10" y="50" width="90" height="50" rx="6"/><text class="ft" x="55.0" y="81.0" text-anchor="middle">You</text><rect class="fb llm" x="240" y="50" width="110" height="50" rx="6"/><text class="ft" x="295.0" y="81.0" text-anchor="middle">LLM</text>
+<path class="fa " d="M100 66 H238" marker-end="url(#fa-q1)"/><path class="fa " d="M240 86 H102" marker-end="url(#fa-q1)"/>
+<text class="fl" x="180" y="130" text-anchor="middle">one request, one answer</text>
+<text class="fh" x="0" y="200" text-anchor="start">AGENT</text>
+<rect class="fb " x="10" y="222" width="90" height="50" rx="6"/><text class="ft" x="55.0" y="253.0" text-anchor="middle">You</text><rect class="fb harness" x="130" y="222" width="110" height="50" rx="6"/><text class="ft" x="185.0" y="253.0" text-anchor="middle">Harness</text><rect class="fb llm" x="250" y="300" width="100" height="50" rx="6"/><text class="ft" x="300.0" y="331.0" text-anchor="middle">LLM</text><rect class="fb tools" x="130" y="400" width="110" height="50" rx="6"/><text class="ft" x="185.0" y="431.0" text-anchor="middle">Tools</text>
+<path class="fa " d="M100 247 H128" marker-end="url(#fa-q1)"/>
+<path class="fa " d="M240 236 H262 V298" marker-end="url(#fa-q1)"/><path class="fa " d="M282 300 V258 H242" marker-end="url(#fa-q1)"/><path class="fa " d="M175 274 V398" marker-end="url(#fa-q1)"/><path class="fa " d="M195 400 V276" marker-end="url(#fa-q1)"/><text class="floop" x="225" y="345" text-anchor="middle">↻</text>
+<text class="fl" x="180" y="490" text-anchor="middle">loop until the LLM</text><text class="fl" x="180" y="512" text-anchor="middle">stops asking for an action</text>
+</svg></aside>
+    </div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Request 1: your prompt goes to the model.</p><p class="stopcap" data-k="2">The answer is a request: call ToolSearch.</p><p class="stopcap" data-k="3">The harness runs it and sends the result back as request 2.</p><p class="stopcap" data-k="4">Same again: WebSearch, result back, request 3.</p><p class="stopcap" data-k="5">Answer 3 is plain text. No tool call, so the loop stops.</p></div>
+  </section>
+
+  <section class="slide qa" data-id="q2" data-step="0" data-stops="3">
+    <h2>In a normal run, who ends the loop?</h2>
+    <p class="ans">B · The LLM, by answering with simple text, without an action</p>
+    <div>
+      <div class="lensbox"><iframe src="harness-lens/index.html?warstwy=narzedzia&amp;trasa=2:analiza*odpowiedz;3:analiza*odpowiedz;3:koniec" loading="lazy" title="harness-lens"></iframe></div>
+      <aside class="flow"><svg viewBox="0 0 360 560"><defs><marker id="fa-q2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b9b8b2"/></marker></defs>
+<rect class="fb llm" x="40" y="20" width="280" height="56" rx="6"/><text class="ft" x="180.0" y="54.0" text-anchor="middle">send everything to the LLM</text>
+<path class="fa " d="M180 76 V108" marker-end="url(#fa-q2)"/>
+<polygon class="fb harness" points="180,110 330,170 180,230 30,170"/><text class="ft" x="180" y="165" text-anchor="middle">tool_use</text><text class="ft" x="180" y="188" text-anchor="middle">in the answer?</text>
+<text class="fy" x="195" y="258" text-anchor="start">yes</text><path class="fa " d="M180 230 V290" marker-end="url(#fa-q2)"/>
+<rect class="fb harness" x="40" y="292" width="280" height="56" rx="6"/><text class="ft" x="180.0" y="326.0" text-anchor="middle">harness runs the tool</text>
+<path class="fa " d="M180 348 V380" marker-end="url(#fa-q2)"/>
+<rect class="fb tools" x="40" y="382" width="280" height="56" rx="6"/><text class="ft" x="180.0" y="416.0" text-anchor="middle">result goes to history</text>
+<path class="fa back" d="M40 410 H12 V48 H38" marker-end="url(#fa-q2)"/>
+<text class="fy" x="338" y="160" text-anchor="end">no</text><path class="fa " d="M300 182 C330 200 340 430 300 468" marker-end="url(#fa-q2)"/>
+<rect class="fb end-b" x="120" y="470" width="200" height="56" rx="6"/><text class="ft" x="220.0" y="494.0" text-anchor="middle">text to you</text><text class="fs" x="220.0" y="514.0" text-anchor="middle">END</text>
+</svg></aside>
+    </div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Answer 2 asks for WebSearch, so the loop goes on.</p><p class="stopcap" data-k="2">Answer 3: text only, no tool call.</p><p class="stopcap" data-k="3">The harness has nothing to run. The LLM ended the loop.</p></div>
+  </section>
+
+  <section class="slide qa" data-id="q3" data-step="0" data-stops="4">
+    <h2>Who decides that e.g. a file is opened or the internet is called?</h2>
+    <p class="ans">D · A combination of the above</p>
+    <div>
+      <div class="lensbox"><iframe src="harness-lens/index.html?warstwy=narzedzia,uprawnienia&amp;trasa=2:analiza*odpowiedz;2:uprawnienia*bramka;2:wykonanie*wykonanie;2:wynik" loading="lazy" title="harness-lens"></iframe></div>
+      <aside class="flow"><svg viewBox="0 0 360 560"><defs><marker id="fa-q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b9b8b2"/></marker></defs>
+<rect class="fb llm" x="30" y="20" width="300" height="62" rx="6"/><text class="ft" x="180.0" y="47.0" text-anchor="middle">LLM</text><text class="fs" x="180.0" y="67.0" text-anchor="middle">asks: “use WebSearch”</text>
+<path class="fa " d="M180 82 V114" marker-end="url(#fa-q3)"/>
+<rect class="fb harness" x="30" y="116" width="300" height="62" rx="6"/><text class="ft" x="180.0" y="143.0" text-anchor="middle">Harness</text><text class="fs" x="180.0" y="163.0" text-anchor="middle">rules, hooks: allowed?</text>
+<path class="fa " d="M180 178 V210" marker-end="url(#fa-q3)"/>
+<rect class="fb " x="30" y="212" width="300" height="62" rx="6"/><text class="ft" x="180.0" y="239.0" text-anchor="middle">You</text><text class="fs" x="180.0" y="259.0" text-anchor="middle">approve, if a rule says “ask”</text>
+<path class="fa " d="M180 274 V306" marker-end="url(#fa-q3)"/>
+<rect class="fb harness" x="30" y="308" width="300" height="62" rx="6"/><text class="ft" x="180.0" y="335.0" text-anchor="middle">Harness</text><text class="fs" x="180.0" y="355.0" text-anchor="middle">runs it, on your machine</text>
+<path class="fa " d="M180 370 V402" marker-end="url(#fa-q3)"/>
+<rect class="fb llm" x="30" y="404" width="300" height="62" rx="6"/><text class="ft" x="180.0" y="431.0" text-anchor="middle">LLM</text><text class="fs" x="180.0" y="451.0" text-anchor="middle">gets the result next request</text>
+<text class="fl" x="180" y="520" text-anchor="middle">a combination of all three</text>
+</svg></aside>
+    </div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">The LLM asks: call WebSearch.</p><p class="stopcap" data-k="2">The harness checks its permission rules before it runs anything.</p><p class="stopcap" data-k="3">The harness runs the tool. The LLM never does.</p><p class="stopcap" data-k="4">The result goes back to the LLM as a message.</p></div>
+  </section>
+
+  <section class="slide qa" data-id="q4" data-stops="4" data-step="0">
+    <h2>Claude Code calls the LLM for the 3rd time. What does the LLM receive?</h2>
+    <p class="ans">C · The whole conversation again, from the first message</p>
+    <div>
+      <div class="lensbox"><iframe src="harness-lens/index.html?warstwy=narzedzia,uprawnienia,stos&amp;trasa=1:koperta*stos;2:koperta*stos;3:koperta*stos;3:wysylka" loading="lazy" title="harness-lens"></iframe></div>
+    </div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Request 1: system prompt, tools, your prompt.</p><p class="stopcap" data-k="2">Request 2: all of that again, plus the answer and the tool result.</p><p class="stopcap" data-k="3">Request 3: the whole conversation again, from the first message.</p><p class="stopcap" data-k="4">It goes out as one envelope. The model keeps nothing between calls.</p></div>
+  </section>
+
+  <section class="slide qa" data-id="q5" data-step="0" data-stops="3">
+    <h2>You switch the LLM from Opus to Sonnet. What changes?</h2>
+    <p class="ans">C · Who thinks and picks the next tool call</p>
+    <div>
+      <div class="lensbox"><iframe src="harness-lens/index.html?nagranie=billing-model-switch.jsonl&amp;warstwy=prompt,stos,cache&amp;trasa=1:powrot!model;2:powrot!model;3:powrot!model" loading="lazy" title="harness-lens"></iframe></div>
+    </div>
+    <aside class="side">
+      <table>
+        <tr><th>Request</th><th>Model</th><th>Cache read</th><th>Cache write</th></tr>
+        <tr><td>#1</td><td>Opus</td><td>10,763</td><td>6,938</td></tr>
+        <tr><td>#2</td><td>Opus</td><td>17,701</td><td>906</td></tr>
+        <tr class="hot"><td>#3</td><td>Sonnet</td><td>0</td><td>18,803</td></tr>
+      </table>
+    </aside>
+  
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Request 1, Opus: 10,763 tokens read from cache, 6,938 written.</p><p class="stopcap" data-k="2">Request 2, Opus: 17,701 read from cache.</p><p class="stopcap" data-k="3">Request 3, Sonnet: cache read 0. The whole envelope is written again: 18,803.</p></div>
+  </section>
+
+  <section class="slide center" data-id="sp-title">
+    <h1>System prompt</h1>
+  </section>
+
+  <section class="slide qa" data-id="sp-lens" data-stops="4" data-step="0">
+    <h2>System prompt</h2>
+    <div><div class="lensbox tall"><iframe src="harness-lens/index.html?warstwy=prompt&amp;trasa=1:prompt;1:doklejki@5*kontekst;1:k-system!prompt*prompt;1:wysylka" loading="lazy" title="harness-lens"></iframe></div></div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">You type one line.</p><p class="stopcap" data-k="2">The harness adds its own text around it: environment, project context, reminders.</p><p class="stopcap" data-k="3">And the system prompt: about 2.9k tokens you never see.</p><p class="stopcap" data-k="4">All of it goes to the model in one envelope.</p></div>
+  </section>
+
+  <section class="slide" data-id="poll2">
+    <h2>Skills, tools, MCP: how do they get in?</h2>
+    <ol class="b">
+      <li>How does Claude Code find out which skills you have?</li>
+      <li>How does the LLM learn that a skill exists?</li>
+      <li>How does Claude Code find out which tools an MCP server has?</li>
+      <li>An MCP server with 40 tools is connected. What does the LLM see in the first request?</li>
+    </ol>
+  </section>
+
+  <section class="slide center" data-id="skills-title">
+    <h1>Skills</h1>
+    <ul class="b"><li>What is a skill?</li><li>How does the LLM know it should use one?</li></ul>
+  </section>
+
+  <section class="slide qa" data-id="skills-lens" data-stops="4" data-step="0">
+    <h2>Skills</h2>
+    <div><div class="lensbox tall"><iframe src="harness-lens/index.html?nagranie=billing-skill-mcp.jsonl&amp;warstwy=narzedzia,skille&amp;trasa=1:koperta!skille;1:analiza*odpowiedz;1:wykonanie!skill:legacy-file-summary;2:koperta" loading="lazy" title="harness-lens"></iframe></div></div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Request 1 carries the skill index: one name and one description per skill.</p><p class="stopcap" data-k="2">The model picks one: it calls the Skill tool.</p><p class="stopcap" data-k="3">Only now the harness loads the skill&#x27;s text.</p><p class="stopcap" data-k="4">Request 2 carries that text in the history.</p></div>
+  </section>
+
+  <section class="slide center" data-id="tools-title">
+    <h1>Tools</h1>
+    <ul class="b"><li>You add a tool. How does the LLM know about it?</li></ul>
+  </section>
+
+  <section class="slide qa" data-id="tools-lens" data-stops="4" data-step="0">
+    <h2>Tools</h2>
+    <div><div class="lensbox tall"><iframe src="harness-lens/index.html?nagranie=billing-skill-mcp.jsonl&amp;warstwy=narzedzia,odkrywanie&amp;trasa=1:k-narzedzia!narzedzia*katalog;1:analiza*odpowiedz;1:wykonanie@2!odkrywanie;2:k-narzedzia!narzedzia*katalog" loading="lazy" title="harness-lens"></iframe></div></div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">The tool catalog of request 1. Some tools are there by name only.</p><p class="stopcap" data-k="2">The model asks for more: it calls ToolSearch.</p><p class="stopcap" data-k="3">The harness returns the full descriptions.</p><p class="stopcap" data-k="4">Request 2: the catalog has grown.</p></div>
+  </section>
+
+  <section class="slide center" data-id="mcp-title">
+    <h1>MCP</h1>
+  </section>
+
+  <section class="slide qa" data-id="mcp-lens" data-stops="3" data-step="0">
+    <h2>MCP</h2>
+    <div><div class="lensbox tall"><iframe src="harness-lens/index.html?nagranie=billing-skill-mcp.jsonl&amp;warstwy=narzedzia,mcp&amp;trasa=2:analiza*odpowiedz;2:wykonanie@2!wykonanie:mcp__tracker__get_ticket*mcp;2:wynik@2" loading="lazy" title="harness-lens"></iframe></div></div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">The model asks for mcp__tracker__get_ticket. To the model it is one more tool.</p><p class="stopcap" data-k="2">The harness hands the call to a separate process: the tracker&#x27;s MCP server.</p><p class="stopcap" data-k="3">The result comes back like any other tool result.</p></div>
+  </section>
+
+  <section class="slide" data-id="same-lens">
+    <h2>Skills, MCP, tools: the same way in</h2>
+    <div class="cat">
+      <div class="card">
+        <h3>Tool</h3>
+        <p class="how">in by a call: the harness runs it</p>
+        <p class="where">tools[]</p>
+<pre>{
+  "name": "Read",
+  "description": "Reads a file from
+    the local filesystem. …",
+  "input_schema": {
+    "properties": {
+      "file_path": { "type": "string" },
+      …
+    },
+    "required": ["file_path"]
+  }
+}</pre>
+      </div>
+      <div class="card">
+        <h3>MCP</h3>
+        <p class="how">in by a call: the harness forwards it to the server</p>
+        <p class="where">tools[]</p>
+<pre>{
+  "name": "mcp__tracker__get_ticket",
+  "description": "Get a ticket from
+    the legacy issue tracker by id,
+    e.g. LEG-42.",
+  "input_schema": {
+    "properties": {
+      "id": { "type": "string" }
+    },
+    "required": ["id"]
+  },
+  "defer_loading": true
+}</pre>
+      </div>
+      <div class="card">
+        <h3>Skill</h3>
+        <p class="how">in as text: SKILL.md lands in the history</p>
+        <p class="where">tools[]</p>
+<pre>{
+  "name": "Skill",
+  "description": "Invoke a skill. …",
+  "input_schema": {
+    "properties": {
+      "skill": { "type": "string" },
+      "args": { "type": "string" }
+    },
+    "required": ["skill"]
+  }
+}</pre>
+        <p class="where">messages[]</p>
+<pre>- legacy-file-summary: Summarize
+  a legacy source file (COBOL, VB,
+  PL/SQL) for a developer who is
+  new to it. Use when asked to
+  explain or summarize an old file.</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="glossary">
+    <h2>Glossary</h2>
+    <dl class="gl">
+      <dt>LLM (model)</dt><dd>Turns one request into one answer. Stateless.</dd>
+      <dt>Harness</dt><dd>The program around the LLM: builds requests, runs tools, checks permissions, keeps the history. Claude Code, Codex CLI.</dd>
+      <dt>Agent</dt><dd>Harness + LLM + tools + permissions, in a loop.</dd>
+      <dt>Harness controller</dt><dd>Drives one or more harnesses for you: sessions, parallel tasks, UI. E.g. T3 Code.</dd>
+      <dt>Tool</dt><dd>An action the harness runs for the LLM. Name, description, input schema.</dd>
+      <dt>Skill</dt><dd>A folder of instructions (SKILL.md, maybe scripts). Only name + description sit in the context until it's loaded.</dd>
+      <dt>MCP</dt><dd>A protocol for plugging external tool servers into a harness. To the LLM, just more tools.</dd>
+      <dt>Hook</dt><dd>Your command the harness runs on an event, e.g. before a tool call. Can block the call; the LLM sees it as the tool result.</dd>
+      <dt>Subagent</dt><dd>A session the agent starts by itself (a tool call): fresh context, its own task, only the summary comes back.</dd>
+      <dt>System prompt</dt><dd>Fixed instructions the harness puts first in every request.</dd>
+      <dt>Rules / memory</dt><dd>Files like CLAUDE.md that the harness injects into every request.</dd>
+      <dt>Context</dt><dd>Everything in one request: system prompt, tool catalog, rules and memory, injected environment, the whole message history.</dd>
+    </dl>
+  </section>
+
+  <section class="slide center" data-id="brain">
+    <h1>Whose brain are you training?</h1>
+  </section>
+
+  <section class="slide task" data-id="sniff">
+    <p class="kicker">Task 1 · Sniffing</p>
+    <h2>Sniff around: find out what hurts, who it hurts, and where the business is heading</h2>
+    <div class="task-body">
+    <svg class="dogs" viewBox="140 60 760 300" role="img" aria-label="One dog sniffing another dog's rear">
+      <g class="ink">
+        <path d="M150,342 H890"/>
+        <!-- sniffer -->
+        <g transform="translate(26,0)">
+          <path class="fill" d="M200,230 C200,190 240,180 300,182 C350,184 390,190 410,205 C420,240 400,270 360,272 L240,272 C210,272 200,255 200,230 Z"/>
+          <path d="M232,270 L224,338 M252,272 L256,338 M380,270 L384,338 M398,266 L408,338"/>
+          <path d="M216,338 H232 M250,338 H266 M378,338 H394 M404,338 H420"/>
+          <path d="M204,214 C182,200 172,176 180,154"/>
+          <path class="thin" d="M160,170 C154,160 156,150 162,142 M168,190 C158,184 154,176 156,168"/>
+          <path class="fill" d="M400,200 C430,186 472,194 502,212 L546,226 C558,230 556,246 542,246 L500,248 C468,252 438,246 416,232 Z"/>
+          <path d="M432,198 C418,214 416,240 430,254"/>
+          <circle class="dot" cx="474" cy="214" r="5"/>
+          <circle class="dot" cx="550" cy="236" r="6"/>
+        </g>
+        <!-- sniffed, looking back -->
+        <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+        <path class="thin" d="M808,96 C808,82 828,80 828,94 C828,104 818,104 818,114 M818,124 V126"/>
+      </g>
+    </svg>
+    <div class="out">
+      <p><b>Output:</b> what would you do now, as an engineer? Propose the next step:</p>
+      <ul class="b">
+        <li>Rewrite</li>
+        <li>Refactor
+          <ul><li>refactor the code</li><li>refactor the model</li></ul>
+        </li>
+        <li>Tech stack upgrade (e.g. a newer Spring)</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/sniffing/">pillopl.github.io/campsite-power-nrd/sniffing</a></p>
+  </section>
+
+  <section class="slide center" data-id="without-ai">
+    <h1>To use AI well, know what you'd do without it</h1>
+  </section>
+
+  <section class="slide" data-id="checkpoint">
+    <p class="kicker">Checkpoint</p>
+    <h2>What we heard</h2>
+    <div class="bubbles">
+      <div class="bub"><p>“I want tidying up the console to be safe: move campsites, rename, set up regions, and nothing falls apart.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“Every time it feels like defusing a mine.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“Small things should ship in a week, not in a quarter.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“You change something around groups or cards and it shows up in reports or in billing.”</p><span>Kamil, developer</span></div>
+      <div class="bub"><p>“Before a move, the system should at least warn us who gains and who loses.”</p><span>operations, via Grzesiek</span></div>
+      <div class="bub"><p>“Splitting it into services has been the plan for two years. … Honestly, nobody knows where to cut.”</p><span>Kamil, developer</span></div>
+      <div class="bub"><p>“One drag in the console, and suddenly Jelena in back office stopped seeing the consumption records from Zadar, nobody touched her account.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“The change itself is one field, it's the thing next to it that breaks and I only find out from a phone call.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“What I'd really want before I drag a campsite is a list of who gains access and who loses it.”</p><span>Grzesiek, product owner</span></div>
+      <div class="bub"><p>“Every small change waits for the monthly deploy window… every release is an evening of nerves.”</p><span>Darek, developer</span></div>
+      <div class="bub"><p>“Why it disappeared in the first place, honestly no idea, because both were urgent and nobody gave me a day to dig.”</p><span>Kamil, developer</span></div>
+      <div class="bub"><p>“A guest clearly drew power, and the session shows 0.”</p><span>Kamil, developer</span></div>
+    </div>
+    <p class="goal"><b>Goal:</b> refactor the model, same technology</p>
+  </section>
+
+  <section class="slide" data-id="not-tech">
+    <h2>These aren't technology pains</h2>
+    <ul class="b">
+      <li>Old technology may slow something down. That's not what they told us</li>
+      <li>A local refactor of the code won't help either</li>
+      <li>What they told us: a feature is hard to add, and adding it breaks other things</li>
+      <li>So we look for changes that make adding a feature easier</li>
+    </ul>
+  </section>
+
+  <section class="slide task" data-id="where">
+    <p class="kicker">Task 2 · Where to start</p>
+    <h2>Narrow the hypothesis: how would you investigate it?</h2>
+    <div class="task-body">
+    <svg class="dogs" viewBox="0 0 760 300" role="img" aria-label="A dog thinking about the other dog, with a crosshair on its rear">
+      <g class="ink">
+        <path d="M20,298 H740"/>
+        <g transform="translate(-304,93) scale(.6)">
+          <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+        </g>
+        <circle cx="236" cy="146" r="7"/>
+        <circle cx="264" cy="120" r="11"/>
+        <path class="fill" d="M300,150 C262,148 262,96 300,92 C298,52 352,34 384,56 C402,20 470,18 492,48 C520,22 590,30 598,70 C646,66 668,118 634,142 C650,182 596,206 566,188 C540,214 470,214 450,190 C420,214 352,206 344,182 C312,190 290,170 300,150 Z"/>
+        <g transform="translate(143,9) scale(.45)">
+          <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+        </g>
+        <g class="aim">
+          <circle cx="406" cy="112" r="22"/>
+          <path d="M406,82 V100 M406,124 V142 M376,112 H394 M418,112 H436"/>
+        </g>
+        <text x="318" y="178" class="hand">check here!</text>
+      </g>
+    </svg>
+    <div class="out">
+      <p><b>Output:</b> one sentence:</p>
+      <p>“We'd investigate the hypothesis at &lt;place&gt;, because &lt;pains + evidence&gt;.”</p>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/where-to-start/">pillopl.github.io/campsite-power-nrd/where-to-start</a></p>
+  </section>
+
+  <section class="slide task" data-id="converge">
+    <p class="kicker">Task 2 · debrief</p>
+    <h2>Many kinds of evidence, one hypothesis</h2>
+    <svg class="dogs wide" viewBox="0 0 1000 400" role="img" aria-label="Arrows from code, git, wiki, people and the running app meet at a crosshair on a dog">
+      <defs><marker id="ar-conv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+      <g class="ink">
+        <path d="M480,372 H980"/>
+        <g transform="translate(-14,30)">
+          <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+        </g>
+        <g class="conv"><text x="40" y="79" class="lbl">code</text><path class="thin" d="M300,70 C400,70 440,255 528,255"/><text x="40" y="149" class="lbl">git + tickets</text><path class="thin" d="M300,140 C400,140 440,255 528,255"/><text x="40" y="219" class="lbl">wiki</text><path class="thin" d="M300,210 C400,210 440,255 528,255"/><text x="40" y="289" class="lbl">the people</text><path class="thin" d="M300,280 C400,280 440,255 528,255"/><text x="40" y="359" class="lbl">running app</text><path class="thin" d="M300,350 C400,350 440,255 528,255"/></g>
+        <g class="aim">
+          <circle cx="566" cy="255" r="28"/>
+          <path d="M566,217 V239 M566,271 V293 M528,255 H550 M582,255 H604"/>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <section class="slide center tool" data-id="li-title">
+    <h1>legacy-init</h1>
+    <p class="repo"><a href="https://github.com/pilloPl/legacy-ai-skille/tree/where-to-start-with-legacy/legacy-init">github.com/pilloPl/legacy-ai-skille/tree/where-to-start-with-legacy/legacy-init</a></p>
+  </section>
+
+  <section class="slide qa" data-id="li-result">
+    <h2>legacy-init: the calibration</h2>
+    <div class="lensbox tall"><iframe src="legacy-init/calibration.html" loading="lazy" title="legacy-init calibration"></iframe></div>
+  </section>
+
+  <section class="slide" data-id="runs-1">
+    <p class="kicker">Task 2 · debrief</p>
+    <h2>Three runs on the same code</h2>
+    <table class="runs"><thead><tr><th>Prompt</th><th>What it found</th><th>Evidence</th></tr></thead><tbody><tr class="ukryty"><td><a href="https://pillopl.github.io/campsite-power-nrd/results/biggest-problem/">“What's the biggest problem in this system?”</a></td><td>A technical bug: duplicate supply sessions on one socket</td><td>code</td></tr><tr class="ukryty"><td><a href="https://pillopl.github.io/campsite-power-nrd/results/pains-prompt/">“Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model: a node's name and place in the tree decide region, access, tariff, billing</td><td>code only; guesses the rest</td></tr><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/legacy-init/">“/legacy-init Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model, ranked: who can charge where and who sees what confirmed by the running app; three candidates questioned</td><td>code, git + tickets, wiki, the people, the running app</td></tr></tbody></table>
+    
+  </section>
+
+  <section class="slide" data-id="runs-2">
+    <p class="kicker">Task 2 · debrief</p>
+    <h2>Three runs on the same code</h2>
+    <table class="runs"><thead><tr><th>Prompt</th><th>What it found</th><th>Evidence</th></tr></thead><tbody><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/biggest-problem/">“What's the biggest problem in this system?”</a></td><td>A technical bug: duplicate supply sessions on one socket</td><td>code</td></tr><tr class="ukryty"><td><a href="https://pillopl.github.io/campsite-power-nrd/results/pains-prompt/">“Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model: a node's name and place in the tree decide region, access, tariff, billing</td><td>code only; guesses the rest</td></tr><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/legacy-init/">“/legacy-init Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model, ranked: who can charge where and who sees what confirmed by the running app; three candidates questioned</td><td>code, git + tickets, wiki, the people, the running app</td></tr></tbody></table>
+    
+  </section>
+
+  <section class="slide" data-id="runs-3">
+    <p class="kicker">Task 2 · debrief</p>
+    <h2>Three runs on the same code</h2>
+    <table class="runs"><thead><tr><th>Prompt</th><th>What it found</th><th>Evidence</th></tr></thead><tbody><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/biggest-problem/">“What's the biggest problem in this system?”</a></td><td>A technical bug: duplicate supply sessions on one socket</td><td>code</td></tr><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/pains-prompt/">“Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model: a node's name and place in the tree decide region, access, tariff, billing</td><td>code only; guesses the rest</td></tr><tr class=""><td><a href="https://pillopl.github.io/campsite-power-nrd/results/legacy-init/">“/legacy-init Goal: refactor the model, same technology. Pains: who can see and change what in the console; who can charge where; adding campsites; moving, renaming, new regions … Find where in the code to investigate them first.”</a></td><td>The group model, ranked: who can charge where and who sees what confirmed by the running app; three candidates questioned</td><td>code, git + tickets, wiki, the people, the running app</td></tr></tbody></table>
+    <p class="goal"><b>Sniffing did most of the work here.</b> In a bigger system?</p>
+  </section>
+
+  <section class="slide" data-id="no-excuses">
+    <h2>No excuses anymore</h2>
+    <ul class="b strike">
+      <li>I won't run it</li>
+      <li>I won't click through it</li>
+      <li>I won't look at it</li>
+      <li>I won't talk to the people</li>
+      <li>I won't write down what they said</li>
+      <li>I won't read the wiki</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="poll3">
+    <p class="kicker">Poll 3 · one goal</p>
+    <h2>If you could ask AI to explain the groups with one goal only, which prompt would you write?</h2>
+    <ul class="b">
+      <li>A) About the stack: what's specific to this technology</li>
+      <li>B) About the rules: everything it does, with exceptions</li>
+      <li>C) About the construction: what kind of problem this is</li>
+      <li>D) About whether the model makes sense: what it's for</li>
+    </ul>
+  </section>
+
+  <section class="slide task" data-id="awareness">
+    <p class="kicker">Task 3 · Awareness map</p>
+    <h2>Zoom in: what are the pains in the code we're going to change?</h2>
+    <div class="task-body">
+    <svg class="dogs" viewBox="0 0 760 300" role="img" aria-label="A magnifying glass zoomed in on the crosshair on a dog">
+      <defs><clipPath id="lupa"><circle cx="520" cy="150" r="118"/></clipPath></defs>
+      <g class="ink">
+        <path d="M20,291 H300"/>
+        <g transform="translate(-227,119) scale(.5)">
+          <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+        </g>
+        <g class="aim"><circle cx="62" cy="232" r="11"/></g>
+        <path class="thin dash" d="M72,224 L428,76 M72,241 L436,236"/>
+        <circle class="fill" cx="520" cy="150" r="118"/>
+        <g clip-path="url(#lupa)">
+          <g class="zoom" transform="translate(-723,-337) scale(2.2)">
+            <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/>
+          </g>
+          <g class="aim big">
+            <circle cx="540" cy="160" r="52"/>
+            <path d="M540,90 V130 M540,190 V230 M470,160 H510 M570,160 H610"/>
+          </g>
+        </g>
+        <circle cx="520" cy="150" r="118" style="stroke-width:10"/>
+        <path d="M604,234 L690,292" style="stroke-width:22"/>
+      </g>
+    </svg>
+    <div class="out">
+      <p><b>Output:</b></p>
+      <ul class="b">
+        <li>Your way of using AI: prompt, skill, anything</li>
+        <li>The result</li>
+        <li>Why you asked in that direction</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/awareness-map/">pillopl.github.io/campsite-power-nrd/awareness-map</a></p>
+  </section>
+
+  <section class="slide" data-id="lenses" data-step="0">
+    <p class="kicker">Task 3 · debrief</p>
+    <p class="lead-note">The real prompts are longer; here they're shortened. Click a result for the full prompt and output.</p>
+    <table class="runs lenses"><thead><tr><th>Lens</th><th>How we ask AI</th><th>What it answers</th><th>Result</th></tr></thead><tbody><tr class="has-note"><td><b>Technology</b></td><td>“Assess whether the group mechanism can be rebuilt today in Go on PostgreSQL, keeping today's behaviour.”</td><td>What is specific to this stack, what moves 1:1</td><td class="res"><a href="https://pillopl.github.io/campsite-power-nrd/results/lens-technology/">Yes, with conditions: keep the shared database (15 foreign keys, ~25 SQL statements repeat the subtree recursion); <code>toUpperCase()</code> depends on the locale</a></td></tr><tr class="reveal rownote"><td></td><td colspan="3"><b>Why a made-up goal like Go + PostgreSQL?</b> Even when you fix the system in place, you need to know its odd constructions now: the ones that wouldn't carry over to another stack. Asking what breaks in Go + PostgreSQL makes AI list exactly those.</td></tr><tr class="has-note"><td><b>Construction</b></td><td><code>/problem-classifier</code> the group mechanism</td><td>What kind of problem this is: a disguised CRUD, hidden contention</td><td class="res"><a href="https://pillopl.github.io/campsite-power-nrd/results/lens-construction/">Mostly answers computed over the tree, CRUD around it; one contention candidate (<code>switchAccessMode</code>); don't build a tree aggregate</a></td></tr><tr class="reveal rownote"><td></td><td colspan="3"><b>An if isn't just an if.</b> An if that checks only what came in the request is a simple if, however long the validation. An if that reads state someone else can change at the same moment (a status, a counter, a parent in the tree) is where contention hides. One of the 9 code signals problem-classifier checks.</td></tr><tr class="has-sub"><td><b>Purpose</b></td><td><code>/concept-explorer</code> GroupService and the whole group island</td><td>What it is for: a domain concept or a mechanism</td><td class="res"><a href="https://pillopl.github.io/campsite-power-nrd/results/lens-purpose/">A mechanism over three trees, 14 decisions. Top questions: is this card accepted here, is this in my part of the network, what is the default price. Pains: agreement lists replace, moving a campsite changes everything, market read from names</a></td></tr><tr class="sublens"><td><span class="sub">↳</span> <b>Rules</b></td><td>“List the business rules of the group mechanism, with exceptions and where each lives (Java / SQL).” Then a critic in a fresh context checks every rule.</td><td>What exactly it does: rules, exceptions, Java vs SQL</td><td class="res"><a href="https://pillopl.github.io/campsite-power-nrd/results/lens-rules/">31 rules with file:line; the critic confirmed 29, 2 partly, refuted none, found 5 missing</a></td></tr></tbody></table>
+  </section>
+
+  <section class="slide" data-id="ce">
+    <p class="kicker">Task 3 · the skill you just started</p>
+    <h2>concept-explorer: which questions does the system already answer?</h2>
+    <p class="flowline">questions from entry points, conditions and key concepts → is the seed a domain concept or a mechanism? → tree decision → question → criterion → decisions grouped one level up → pains on the top questions → a critic in a fresh context tries to refute it</p>
+    <ul class="b heur">
+      <li><b>Outside asker.</b> Does anyone outside the system ask about this concept?</li>
+      <li><b>Where the word comes from.</b> Does the business say it, or did the code teach it to people?</li>
+      <li><b>Substitution.</b> Say the question without the word. Does it lose anything?</li>
+      <li><b>Overload.</b> Does one concept answer unrelated questions?</li>
+      <li><b>Structure-induced.</b> Only the system maintaining itself asks it; words like parent, subtree, root; repair code exists.</li>
+      <li><b>Guard, not result.</b> The answer only blocks something else, nobody reads it.</li>
+      <li><b>Means or goal.</b> Does the thing that hurts bring value by itself, or is it a means to an answer someone else needs?</li>
+    </ul>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/anatomy/concept-explorer/">Anatomy of concept-explorer</a> · <a href="https://github.com/pilloPl/legacy-ai-skille/tree/awareness-map/concept-explorer">github.com/pilloPl/legacy-ai-skille/tree/awareness-map/concept-explorer</a></p>
+  </section>
+
+  <section class="slide qa" data-id="ce-result">
+    <h2>concept-explorer on the groups</h2>
+    <p class="lead-note">One action, many answers: moving a campsite changes who gets power, the default price, settlement and who gets the fault mails. Who asks which?</p>
+    <div class="lensbox tall"><iframe src="concept-explorer/result.html" loading="lazy" title="concept-explorer result on the groups"></iframe></div>
+  </section>
+
+  <section class="slide task" data-id="clients">
+    <p class="kicker">Task 4 · Investigate the clients of the island</p>
+    <h2>Who else is doing something at our target?</h2>
+    <div class="task-body">
+    <svg class="dogs" viewBox="0 -24 940 390" role="img" aria-label="Many dogs heading with arrows to the target under the magnifying glass">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+      <g class="ink">
+        <g transform="translate(-133,-17) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M69,68 L364,147" marker-end="url(#ah)"/><g transform="translate(-133,93) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M70,170 L360,174" marker-end="url(#ah)"/><g transform="translate(-133,203) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M69,273 L363,201" marker-end="url(#ah)"/><g transform="translate(-23,-47) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M177,42 L370,130" marker-end="url(#ah)"/><g transform="translate(-23,223) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M178,289 L368,215" marker-end="url(#ah)"/><g transform="translate(107,-57) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M303,39 L385,105" marker-end="url(#ah)"/><g transform="translate(107,243) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M304,302 L383,242" marker-end="url(#ah)"/><g transform="translate(833,-57) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M637,39 L555,105" marker-end="url(#ah)"/><g transform="translate(833,243) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M636,302 L557,242" marker-end="url(#ah)"/><g transform="translate(973,-17) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M772,70 L574,139" marker-end="url(#ah)"/><g transform="translate(973,98) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M770,175 L580,175" marker-end="url(#ah)"/><g transform="translate(973,213) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M772,280 L574,211" marker-end="url(#ah)"/><g transform="translate(733,253) scale(-0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M545,304 L525,270" marker-end="url(#ah)"/><g transform="translate(207,258) scale(0.32,0.32)"><path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+        <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+        <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+        <path d="M578,210 C566,186 570,160 590,148"/>
+        <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+        <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+        <circle class="dot" cx="770" cy="157" r="6"/>
+        <circle class="dot" cx="826" cy="156" r="5"/>
+        <path d="M852,140 C872,138 882,156 874,180"/></g><path class="thin dash arrow" d="M395,309 L416,271" marker-end="url(#ah)"/>
+        <circle class="fill" cx="470" cy="175" r="100"/>
+        <g class="aim big"><circle cx="470" cy="175" r="44"/><path d="M470,105 V141 M470,209 V245 M400,175 H436 M504,175 H540"/></g>
+        <circle cx="470" cy="175" r="100" style="stroke-width:9"/>
+        <path d="M542,245 L590,280" style="stroke-width:18"/>
+      </g>
+    </svg>
+    <div class="out">
+      <p><b>Output:</b></p>
+      <ul class="b">
+        <li>The clients of the island, and how you got the list</li>
+        <li>What your list is missing, and why</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/island-clients/">pillopl.github.io/campsite-power-nrd/island-clients</a></p>
+  </section>
+
+  <section class="slide" data-id="phases" data-step="0">
+    <p class="kicker">Task 4 · debrief</p>
+    <h2>We draw the graph in three phases</h2>
+    <div class="ph3">
+      <div class="ph"><p class="ph-n">1 · Static</p><p class="ph-w">A parser resolves the calls. Seconds, the same every time.</p><svg class="pg" viewBox="0 0 460 295" role="img"><defs><marker id="ph-st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk st"/></marker><marker id="ph-rule" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk rule"/></marker><marker id="ph-tel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk tel"/></marker><marker id="ph-dead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk dead"/></marker></defs><path class="e st" d="M75,47 L118,97" marker-end="url(#ph-st)"/><path class="e st" d="M275,115 L203,115" marker-end="url(#ph-st)"/><path class="e st" d="M147,132 L147,182" marker-end="url(#ph-st)"/><path class="e st" d="M202,200 L274,200" marker-end="url(#ph-st)"/><path class="e st" d="M365,47 L341,97" marker-end="url(#ph-st)"/><g class="n "><rect x="20" y="13" width="110" height="34" rx="8"/><text x="75" y="35" text-anchor="middle">screen</text></g><g class="n "><rect x="310" y="13" width="110" height="34" rx="8"/><text x="365" y="35" text-anchor="middle">job</text></g><g class="n "><rect x="92" y="98" width="110" height="34" rx="8"/><text x="147" y="120" text-anchor="middle">Service A</text></g><g class="n "><rect x="275" y="98" width="110" height="34" rx="8"/><text x="330" y="120" text-anchor="middle">Service B</text></g><g class="n "><rect x="92" y="183" width="110" height="34" rx="8"/><text x="147" y="205" text-anchor="middle">DAO</text></g><g class="n "><rect x="275" y="183" width="110" height="34" rx="8"/><text x="330" y="205" text-anchor="middle">table</text></g><g class="n ghost"><rect x="165" y="13" width="110" height="34" rx="8"/><text x="220" y="35" text-anchor="middle">endpoint</text></g></svg></div>
+      <div class="ph reveal"><p class="ph-n">2 · Dynamic</p><p class="ph-w">A rule, written with an LLM, adds what the parser can't resolve: reflection, <code>getBean()</code>.</p><svg class="pg" viewBox="0 0 460 295" role="img"><path class="e st" d="M75,47 L118,97" marker-end="url(#ph-st)"/><path class="e st" d="M275,115 L203,115" marker-end="url(#ph-st)"/><path class="e st" d="M147,132 L147,182" marker-end="url(#ph-st)"/><path class="e st" d="M202,200 L274,200" marker-end="url(#ph-st)"/><path class="e st" d="M365,47 L341,97" marker-end="url(#ph-st)"/><path class="e rule" d="M220,47 L172,97" marker-end="url(#ph-rule)"/><text class="lb rule" x="207" y="82">getBean()</text><g class="n "><rect x="20" y="13" width="110" height="34" rx="8"/><text x="75" y="35" text-anchor="middle">screen</text></g><g class="n "><rect x="310" y="13" width="110" height="34" rx="8"/><text x="365" y="35" text-anchor="middle">job</text></g><g class="n "><rect x="92" y="98" width="110" height="34" rx="8"/><text x="147" y="120" text-anchor="middle">Service A</text></g><g class="n "><rect x="275" y="98" width="110" height="34" rx="8"/><text x="330" y="120" text-anchor="middle">Service B</text></g><g class="n "><rect x="92" y="183" width="110" height="34" rx="8"/><text x="147" y="205" text-anchor="middle">DAO</text></g><g class="n "><rect x="275" y="183" width="110" height="34" rx="8"/><text x="330" y="205" text-anchor="middle">table</text></g><g class="n rule"><rect x="165" y="13" width="110" height="34" rx="8"/><text x="220" y="35" text-anchor="middle">endpoint</text></g></svg></div>
+      <div class="ph reveal"><p class="ph-n">3 · Telemetry</p><p class="ph-w">The running app adds what happens only at runtime, and shows what never fires.</p><svg class="pg" viewBox="0 0 460 295" role="img"><path class="e st" d="M75,47 L118,97" marker-end="url(#ph-st)"/><path class="e st" d="M275,115 L203,115" marker-end="url(#ph-st)"/><path class="e st" d="M147,132 L147,182" marker-end="url(#ph-st)"/><path class="e st" d="M202,200 L274,200" marker-end="url(#ph-st)"/><path class="e dead" d="M365,47 L341,97" marker-end="url(#ph-dead)"/><text class="lb dead" x="366" y="78">never fired</text><path class="e rule" d="M220,47 L172,97" marker-end="url(#ph-rule)"/><text class="lb rule" x="207" y="82">getBean()</text><path class="e tel" d="M330,217 L330,254" marker-end="url(#ph-tel)"/><g class="n "><rect x="20" y="13" width="110" height="34" rx="8"/><text x="75" y="35" text-anchor="middle">screen</text></g><g class="n "><rect x="310" y="13" width="110" height="34" rx="8"/><text x="365" y="35" text-anchor="middle">job</text></g><g class="n "><rect x="92" y="98" width="110" height="34" rx="8"/><text x="147" y="120" text-anchor="middle">Service A</text></g><g class="n "><rect x="275" y="98" width="110" height="34" rx="8"/><text x="330" y="120" text-anchor="middle">Service B</text></g><g class="n "><rect x="92" y="183" width="110" height="34" rx="8"/><text x="147" y="205" text-anchor="middle">DAO</text></g><g class="n "><rect x="275" y="183" width="110" height="34" rx="8"/><text x="330" y="205" text-anchor="middle">table</text></g><g class="n rule"><rect x="165" y="13" width="110" height="34" rx="8"/><text x="220" y="35" text-anchor="middle">endpoint</text></g><g class="n tel"><rect x="266" y="255" width="128" height="34" rx="8"/><text x="330" y="277" text-anchor="middle">report table</text></g><g class="bd tel"><rect x="345" y="171" width="58" height="20" rx="10"/><text x="374" y="185" text-anchor="middle">trigger</text></g><g class="bd hot"><rect x="368" y="243" width="40" height="20" rx="10"/><text x="388" y="257" text-anchor="middle">risk</text></g></svg></div>
+    </div>
+    <div class="tags reveal">
+      <p class="tg-h"><b>Tags</b> go on top of the graph, wherever you need them. Then you ask by tag: which entries reach a node tagged <code>risk</code>?</p>
+      <p><span class="tg-w">on a node</span><span class="tg hot">risk</span><span class="tg tel">trigger</span><span class="tg">entry</span><span class="tg">old technology</span><span class="tg">security</span></p>
+      <p><span class="tg-w">on an edge</span><span class="tg st">static</span><span class="tg rule">rule</span><span class="tg tel">telemetry</span><span class="tg">writes outside one transaction</span><span class="tg dead">never fired</span></p>
+    </div>
+  </section>
+
+  <section class="slide" data-id="graphs3" data-step="0">
+    <p class="kicker">Task 4 · debrief</p>
+    <h2>Three graphs of the same island</h2>
+    <table class="runs g3"><thead><tr><th>Tool</th><th>Time</th><th>Clients</th><th><code>getBean()</code> path?</th><th>Missed</th></tr></thead><tbody><tr><td><a href="https://pillopl.github.io/campsite-power-nrd/results/clients-codegraph/"><b>CodeGraph</b></a></td><td>9 s, the same every time</td><td>57 client classes</td><td><b>no</b>: nobody calls <code>GroupApi</code> in the index</td><td>chained calls like <code>pedestal.getGroup().getId()</code>: 8 classes, the pedestal link among them</td></tr><tr><td><a href="https://pillopl.github.io/campsite-power-nrd/results/clients-llm/"><b>One LLM run</b></a></td><td>145 s, different every time</td><td>52 of 66, plus frontend, SQL DAOs, views</td><td><b>yes</b>: read the controller, named all 9 endpoints</td><td>14 classes: the same 8 chained calls, and 6 it skipped on purpose</td></tr><tr><td><a href="https://pillopl.github.io/campsite-power-nrd/results/clients-entry-flows/"><b>entry-flows</b></a></td><td>11 s, the same every time</td><td>63 client classes, 157 entries</td><td><b>yes</b>: a project rule adds 163 edges</td><td><code>sqls.xml</code> statements bound by <code>@Value</code> key: not linked to DAOs yet</td></tr></tbody></table>
+    <p class="reveal note"><b>We found a gap while preparing this:</b> the entry-flows rule missed the pedestal endpoints, because a <code>{</code> in an annotation above the class cut its header. Fixed the same day; that's the rule growing with the project.</p>
+    <p class="lead-note"><a href="https://pillopl.github.io/campsite-power-nrd/results/clients-compare/">Side by side, class by class</a></p>
+  </section>
+
+  <section class="slide" data-id="dynsql" data-step="0">
+    <p class="kicker">Task 4 · debrief</p>
+    <h2>In your system: who catches this?</h2>
+    <div class="code-pair">
+      <pre class="codebox"><span class="cm">// a report screen builds its query at runtime</span>
+String sql = "SELECT * FROM " + regionTable(market)
+           + " WHERE group_id IN (" + subtree(groupId) + ")";
+
+<span class="cm">-- and in the database, a trigger nobody remembers</span>
+CREATE TRIGGER trg_group_moved AFTER UPDATE OF parent_id ON tbl_group
+  FOR EACH ROW EXECUTE FUNCTION rebuild_region_report();</pre>
+      <ul class="b who">
+        <li>CodeGraph: <b>no</b></li>
+        <li>LLM: <b>maybe</b>, if it happens to read that file</li>
+        <li>entry-flows: <b>no</b>, until someone writes a rule</li>
+      </ul>
+    </div>
+    <div class="reveal telem">
+      <p class="tl-h">The running app, one click: <b>Regions › Move campsite › Save</b></p>
+      <pre class="codebox small"><span class="t">10:42:07.112</span> HTTP  POST /console/groups/4711/move   user=admin
+<span class="t">10:42:07.131</span> SQL   UPDATE tbl_group SET parent_id = 88 WHERE id = 4711
+<span class="t">10:42:07.133</span> SQL   <span class="hit">TRIGGER trg_group_moved → DELETE/INSERT rpt_region_usage</span>
+<span class="t">10:42:07.190</span> SQL   SELECT * FROM <span class="hit">rpt_region_usage_hr</span> WHERE group_id IN (4711, 4712, …)</pre>
+      <p class="tl-n">Telemetry shows the edge no static graph has. It goes into the graph, and becomes a rule.</p>
+    </div>
+  </section>
+
+  <section class="slide" data-id="learns">
+    <p class="kicker">Task 4 · debrief</p>
+    <h2>The graph learns this project</h2>
+    <ul class="b">
+      <li><b>Every gap you find becomes a rule</b>: <code>getBean()</code> lookups, a trigger, a framework that writes tables for you. The tool gets better <b>in this project</b>, because it learns its odd conventions.</li>
+      
+      <li><b>Your own heuristics on nodes and edges</b>: old technology, security, writes outside one transaction. Then ask which reachable paths are risky.</li>
+      <li><b>Static vs telemetry</b>: reachable but never fired, fired but missing from the graph. The second list is your next rule.</li>
+    </ul>
+  </section>
+
+  <section class="slide" data-id="gq" data-step="0">
+    <p class="kicker">Task 4 · debrief · one graph, many questions</p>
+    <p class="q q0"><span class="qi">🚪</span>Entries = nodes with no incoming edges. Now ask the same graph different questions.</p><p class="q reveal"><span class="qi">💀</span>Dead code: what does nothing reach?</p><p class="q reveal"><span class="qi">🧪</span>What to retest after a change: walk back from the method to screens, endpoints, jobs.</p><p class="q reveal"><span class="qi">🚧</span>Chokepoint: where does every path pass? A natural seam.</p><p class="q reveal"><span class="qi">⚠️</span>Risky paths: your heuristics on nodes (old technology, security, no transaction).</p><p class="q reveal"><span class="qi">📊</span>Static vs telemetry: fired, but missing from the graph? That's your next rule.</p>
+    <svg class="gq-svg" viewBox="0 -10 1320 540" role="img" aria-label="One call graph from entries to the group island">
+      <defs><marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+      <circle class="island" cx="1115" cy="262" r="185"/><text class="island-l" x="1115" y="470">the group island</text>
+      <path class="ed " id="eE1A" d="M240,65 L330,65" marker-end="url(#gah)"/><path class="ed " id="eAS" d="M540,65 L640,120" marker-end="url(#gah)"/><path class="ed " id="eSG" d="M850,120 L1010,175" marker-end="url(#gah)"/><path class="ed " id="eE2C" d="M240,175 L330,175" marker-end="url(#gah)"/><path class="ed " id="eCS" d="M540,175 L640,120" marker-end="url(#gah)"/><path class="ed " id="eE3B" d="M240,285 L330,285" marker-end="url(#gah)"/><path class="ed " id="eBT" d="M540,285 L1010,325" marker-end="url(#gah)"/><path class="ed " id="eBR" d="M540,285 L640,425" marker-end="url(#gah)"/><path class="ed " id="eE4D" d="M240,395 L330,395" marker-end="url(#gah)"/><path class="ed " id="eDT" d="M540,395 L1010,325" marker-end="url(#gah)"/><path class="ed " id="eDG" d="M540,395 L1010,175" marker-end="url(#gah)"/><path class="ed " id="eXG" d="M540,485 L1010,175" marker-end="url(#gah)"/><path class="ed " id="eGT" d="M1115,200 L1115,300" marker-end="url(#gah)"/><path class="ed extra ex5" id="trig" d="M1115,350 L745,400" marker-end="url(#gah)"/><g class="nd nE1 entry"><rect x="30" y="40" width="210" height="50" rx="25"/><text x="135.0" y="71.0">🖥️ Move campsite</text></g><g class="nd nE2 entry"><rect x="30" y="150" width="210" height="50" rx="25"/><text x="135.0" y="181.0">📡 Pedestal link v1</text></g><g class="nd nE3 entry"><rect x="30" y="260" width="210" height="50" rx="25"/><text x="135.0" y="291.0">⏰ Nightly report</text></g><g class="nd nE4 entry"><rect x="30" y="370" width="210" height="50" rx="25"/><text x="135.0" y="401.0">📥 Partner import</text></g><g class="nd nA n"><rect x="330" y="40" width="210" height="50" rx="4"/><text x="435.0" y="71.0">GroupWebService</text></g><g class="nd nC n"><rect x="330" y="150" width="210" height="50" rx="4"/><text x="435.0" y="181.0">ValidationService</text></g><g class="nd nB n"><rect x="330" y="260" width="210" height="50" rx="4"/><text x="435.0" y="291.0">ReportService</text></g><g class="nd nD n"><rect x="330" y="370" width="210" height="50" rx="4"/><text x="435.0" y="401.0">IssuerCardImport</text></g><g class="nd nX n"><rect x="330" y="460" width="210" height="50" rx="4"/><text x="435.0" y="491.0">LegacyExportUtil</text></g><g class="nd nS n"><rect x="640" y="95" width="210" height="50" rx="4"/><text x="745.0" y="126.0">SiteScopeHelper</text></g><g class="nd nR tbl"><rect x="640" y="400" width="210" height="50" rx="14"/><text x="745.0" y="431.0">rpt_region_usage</text></g><g class="nd nG n"><rect x="1010" y="150" width="210" height="50" rx="4"/><text x="1115.0" y="181.0">GroupService</text></g><g class="nd nT tbl"><rect x="1010" y="300" width="210" height="50" rx="14"/><text x="1115.0" y="331.0">tbl_group</text></g><text class="extra ex1 lab" x="554" y="491">← nothing reaches it</text><text class="extra ex2 lab" x="1115" y="136">changed here → retest 3 entries</text><text class="extra ex3 lab" x="745" y="81">every console & pedestal path</text><text class="extra ex4 lab" x="135" y="138">⚠️ old protocol, external</text><text class="extra ex5 lab" x="745" y="354">⚡ trigger, seen only at runtime</text>
+    </svg>
+  </section>
+
+  <section class="slide task" data-id="graph-task">
+    <p class="kicker">Task 5 · Blast radius on a graph</p>
+    <h2>We change one rule. What do we have to test first?</h2>
+    <div class="task-body">
+    <div class="out">
+      <p>Another rule built on the group concept: <code>WelcomeCardAdoptionService.checkAndAdopt</code>, when a campsite adopts a welcome card as its house card</p>
+      <ul class="b">
+        <li>1. Your way, before you switch the skills. Keep the answer.</li>
+        <li>2. Switch the skills to <code>graph-walk</code>, new session, <code>/graph</code> to check</li>
+        <li>3. The same question. Do you see <code>Skill(graph-walk)</code> in the terminal?</li>
+        <li>4. Compare the two answers. Verify what is true.</li>
+        <li>5. Run <code>route</code> from the QR payment yourself. Ask Claude: can it ever happen?</li>
+      <li>6. Ask Claude for the immediate dominator of <code>checkAndAdopt</code></li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/blast-radius/">pillopl.github.io/campsite-power-nrd/blast-radius</a></p>
+  </section>
+
+  <section class="slide" data-id="gw-ab">
+    <p class="kicker">Task 5 · debrief · the same prompt, the same model</p>
+    <h2>Without the graph and with it</h2>
+    <table class="ab">
+      <thead><tr><th></th><th>Plain Claude · 3 runs</th><th>With graph-walk · 6 runs</th></tr></thead>
+      <tbody>
+        <tr><td>Names the endpoints that trigger the rule</td><td class="bad">0 of 3</td><td class="good">6 of 6</td></tr>
+        <tr><td>Names the far effect: the card list sent to the pedestals</td><td>2 of 3, as a low-priority line</td><td class="good">6 of 6</td></tr>
+        <tr><td>Loaded the skill on its own</td><td>–</td><td class="good">6 of 6</td></tr>
+        <tr><td>Time of one run</td><td>50–55 s</td><td>50–55 s</td></tr>
+      </tbody>
+    </table>
+    <p class="lead-note">One method, one prompt, Opus. Not measured: whether the answers with the graph lose edge cases.</p>
+  </section>
+
+  <section class="slide" data-id="gw-graph" data-step="0">
+    <p class="kicker">Task 5 · debrief · one SQLite file, node graph.mjs &lt;command&gt;</p>
+    <h2>What the skill asks the graph</h2>
+    <svg class="pg gw" viewBox="-14 -4 1484 660" role="img" aria-label="The graph around checkAndAdopt, command by command"><defs><marker id="gw-st" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk st"/></marker><marker id="gw-rule" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk rule"/></marker><marker id="gw-llm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk llm"/></marker><marker id="gw-dead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="mk dead"/></marker></defs><path class="e st" d="M1200,84 L1269,84" marker-end="url(#gw-st)"/><path class="e st" d="M1363,110 L1363,299" marker-end="url(#gw-st)"/><path class="e st" d="M840,322 L771,322" marker-end="url(#gw-st)"/><path class="e st" d="M420,322 L361,322" marker-end="url(#gw-st)"/><g class="n  "><rect x="0" y="10" width="250" height="38" rx="8"/><text x="125" y="34" text-anchor="middle">POST …/v1/authorize</text></g><g class="n  "><rect x="0" y="62" width="250" height="38" rx="8"/><text x="125" y="86" text-anchor="middle">POST …/v2/authorize</text></g><g class="n  "><rect x="0" y="114" width="250" height="38" rx="8"/><text x="125" y="138" text-anchor="middle">POST …/v3/authorize</text></g><g class="n  "><rect x="0" y="166" width="250" height="38" rx="8"/><text x="125" y="190" text-anchor="middle">POST /qrpay/startQrPay</text></g><g class="n  "><rect x="300" y="114" width="210" height="38" rx="8"/><text x="405" y="138" text-anchor="middle">V3Handler.Authorize</text></g><g class="n  "><rect x="570" y="62" width="260" height="44" rx="8"/><text x="700" y="89" text-anchor="middle">Authorization.authenticate</text></g><g class="n  "><rect x="930" y="62" width="270" height="44" rx="8"/><text x="1065" y="89" text-anchor="middle">WelcomeCardAdoptionListener</text></g><g class="n target "><rect x="1270" y="58" width="186" height="52" rx="8"/><text x="1363" y="89" text-anchor="middle">checkAndAdopt</text></g><g class="n  "><rect x="1176" y="300" width="280" height="44" rx="8"/><text x="1316" y="327" text-anchor="middle">HouseCardService.saveHouseCard</text></g><g class="n  "><rect x="840" y="300" width="250" height="44" rx="8"/><text x="965" y="327" text-anchor="middle">HouseCardChangedListener</text></g><g class="n  "><rect x="420" y="300" width="350" height="44" rx="8"/><text x="595" y="327" text-anchor="middle">LocalCardListService.sendDifferential</text></g><g class="n  "><rect x="90" y="300" width="270" height="44" rx="8"/><text x="225" y="327" text-anchor="middle">pedestals · sendLocalList</text></g><text class="cmd plain" x="0" y="424">the parser&#x27;s graph</text><text class="res" x="330" y="424">17,346 edges. checkAndAdopt has one caller: a listener.</text><g class="reveal"><path class="e rule" d="M250,29 L569,73" marker-end="url(#gw-rule)"/><path class="e rule" d="M250,81 L569,84" marker-end="url(#gw-rule)"/><path class="e rule" d="M250,185 L528,185 L569,104" marker-end="url(#gw-rule)"/><path class="e rule" d="M510,133 L569,96" marker-end="url(#gw-rule)"/><path class="e rule" d="M830,84 L929,84" marker-end="url(#gw-rule)"/><path class="e rule" d="M1176,322 L1091,322" marker-end="url(#gw-rule)"/><text class="lb rule" x="404" y="38" text-anchor="middle">getBean()</text><text class="lb rule" x="404" y="202" text-anchor="middle">getBean()</text><text class="lb rule" x="405" y="170" text-anchor="middle">getter chain</text><text class="lb rule" x="880" y="46" text-anchor="middle">event bus: CHECK_WELCOME_CARD_ADOPTION</text><text class="lb rule" x="1133" y="286" text-anchor="middle">event bus: HOUSE_CARD_CHANGED</text><text class="cmd" x="0" y="466">edges --source rule</text><text class="res" x="330" y="466">+334 edges from 4 project rules: event bus, event task, getBean(), getter chain</text></g><g class="reveal"><path class="e llm" d="M250,133 L299,133" marker-end="url(#gw-llm)"/><text class="lb llm" x="275" y="122" text-anchor="middle">llm</text><text class="cmd" x="0" y="508">edges --source llm</text><text class="res" x="330" y="508">+30 edges an LLM proposed, each checked against the code</text></g><g class="reveal"><rect class="ring" x="-10" y="0" width="270" height="214" rx="12"/><text class="lb hot" x="125" y="236" text-anchor="middle">4 entries</text><rect class="ring" x="80" y="290" width="290" height="64" rx="12"/><text class="lb hot" x="225" y="282" text-anchor="middle">outbound</text><text class="cmd" x="0" y="550">blast checkAndAdopt</text><text class="res" x="330" y="550">4 entries and 2 outbound calls, each reached only through rule or llm edges</text></g><g class="reveal"><g class="bd ok"><rect x="1226.5" y="28" width="227" height="22" rx="11"/><text x="1340" y="43.5" text-anchor="middle">✓ 2 direct · 2 same class</text></g><g class="bd ok"><rect x="929.4" y="362" width="71.2" height="22" rx="11"/><text x="965" y="377.5" text-anchor="middle">✓ test</text></g><g class="bd ok"><rect x="559.4" y="362" width="71.2" height="22" rx="11"/><text x="595" y="377.5" text-anchor="middle">✓ test</text></g><g class="bd ok"><rect x="189.4" y="362" width="71.2" height="22" rx="11"/><text x="225" y="377.5" text-anchor="middle">✓ test</text></g><text class="cmd" x="0" y="592">tests checkAndAdopt --all</text><text class="res" x="330" y="592">tests that call it: 2 · its own class: 2 · the far side: 3</text></g><g class="reveal"><g class="n gap"><rect x="600" y="176" width="250" height="40" rx="8"/><text x="725" y="201" text-anchor="middle">EventRetryService.trySend</text></g><path class="e dead" d="M850,186 L968,108" marker-end="url(#gw-dead)"/><path class="e dead" d="M850,208 L920,298" marker-end="url(#gw-dead)"/><text class="lb dead" x="725" y="236" text-anchor="middle">re-sends events, type unknown</text><text class="cmd" x="0" y="634">gaps</text><text class="res" x="330" y="634">2 dynamic sites no rule resolves · 11 events sent with no listener</text></g></svg>
+  </section>
+
+  <section class="slide qa" data-id="gw-lens" data-step="0" data-stops="6">
+    <h2>How the skill got loaded</h2>
+    <div class="lensbox tall"><iframe src="harness-lens/index.html?nagranie=graph-walk.jsonl&amp;warstwy=narzedzia,skille&amp;trasa=1:koperta!skille;1:analiza*odpowiedz;1:wykonanie!skill:graph-walk;2:analiza*odpowiedz;2:wykonanie!wykonanie:Bash;7:koniec*odpowiedz" loading="lazy" title="harness-lens"></iframe></div>
+    <div class="stops"><span class="stopnr"></span><p class="stopcap" data-k="1">Request 1 carries the skill index. For graph-walk: a name and a description. No commands, no graph.</p><p class="stopcap" data-k="2">The model matches the question to that description and calls Skill(graph-walk). Nobody typed /graph-walk.</p><p class="stopcap" data-k="3">Only now the harness loads SKILL.md: the commands of graph.mjs and how to read their output.</p><p class="stopcap" data-k="4">Request 2 carries that text. The model picks two commands from it: blast and gaps. Plain Bash, no new tool.</p><p class="stopcap" data-k="5">The harness runs the script on the SQLite file. 52 lines of graph go back as a tool result.</p><p class="stopcap" data-k="6">Five more requests: it reads the code on the path, runs tests and upstream, then answers.</p></div>
+  </section>
+
+  <section class="slide" data-id="groups-tree">
+    <p class="kicker">Before task 6 · a reminder</p>
+    <h2>What the groups do</h2>
+    <img class="tree-img" src="rysunki/tree.svg" alt="What the groups do">
+  </section>
+
+  <section class="slide" data-id="groups-move">
+    <p class="kicker">Before task 6 · a reminder</p>
+    <h2>Moving a campsite</h2>
+    <img class="tree-img" src="rysunki/move.svg" alt="Moving a campsite">
+  </section>
+
+  <section class="slide" data-id="groups-add">
+    <p class="kicker">Before task 6 · a reminder</p>
+    <h2>Adding a campsite</h2>
+    <img class="tree-img" src="rysunki/add.svg" alt="Adding a campsite">
+  </section>
+
+  <section class="slide task" data-id="tests">
+    <p class="kicker">Task 6 · Tests for the change</p>
+    <h2>Cover one behaviour with tests, before we change the model</h2>
+    <div class="task-body">
+    <svg class="dogs" viewBox="0 0 760 300" role="img" aria-label="A finger pokes the crosshair on the dog's side, the dog turns its head">
+      <g class="ink">
+        <path d="M20,291 H740"/>
+        <g transform="translate(-26,21) scale(.8)">
+          <path class="fill" d="M574,226 C574,190 612,180 672,182 C732,184 780,186 800,200 C816,230 802,272 762,272 L612,272 C588,272 574,256 574,226 Z"/>
+          <path d="M604,272 L598,338 M624,272 L630,338 M772,270 L774,338 M792,266 L802,338"/>
+          <path d="M590,338 H606 M624,338 H640 M766,338 H782 M796,338 H812"/>
+          <path d="M578,210 C566,186 570,160 590,148"/>
+          <path class="fill" d="M786,206 C780,176 790,150 818,140 C842,132 866,140 868,160 C870,178 852,190 832,190 C814,192 802,200 800,214 Z"/>
+          <path class="fill" d="M822,142 C800,138 778,144 770,156 C764,166 776,172 800,170 C812,168 820,162 826,156"/>
+          <circle class="dot" cx="770" cy="157" r="6"/>
+          <circle class="dot" cx="826" cy="156" r="5"/>
+          <path d="M852,140 C872,138 882,156 874,180"/>
+        </g>
+      </g>
+      <g class="aim">
+        <circle cx="526" cy="206" r="22"/>
+        <path d="M526,176 V194 M526,218 V236 M496,206 H514 M538,206 H556"/>
+      </g>
+      <g class="ink" transform="translate(492,221) rotate(32)">
+        <path class="fill" d="M-430,-34 L-236,-34 L-236,44 L-430,44"/>
+        <path class="fill" d="M-236,-30 C-236,-40 -224,-44 -150,-44 C-130,-44 -126,-30 -140,-24 L-150,-18 C-140,-14 -138,-2 -150,2 C-140,8 -138,20 -150,24 C-140,30 -140,44 -160,46 L-224,46 C-236,46 -236,40 -236,30 Z"/>
+        <path class="fill" d="M-150,-44 H-14 C2,-44 8,-36 8,-30 C8,-24 2,-16 -14,-16 H-150"/>
+        <path class="thin" d="M-40,-40 C-30,-40 -22,-34 -22,-30 C-22,-26 -30,-20 -40,-20"/>
+      </g>
+      <g class="ink"><path class="thin" d="M552,182 L566,170 M556,200 L576,198 M540,172 L546,158"/></g>
+      <text class="hand" x="654" y="110" style="font-size:48px">!</text>
+      <text class="hand" x="40" y="262">poke it, watch what it does</text>
+    </svg>
+    <div class="out">
+      <p><b>Output:</b></p>
+      <ul class="b">
+        <li>Your prompt</li>
+        <li>Your tests vs the skill's tests: the differences</li>
+        <li>What survives the change of the model, and why</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/tests/">pillopl.github.io/campsite-power-nrd/tests</a></p>
+  </section>
+
+  <section class="slide" data-id="t5-straight-1">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests straight on the model</h2>
+    <img class="tree-img" src="rysunki/straight-1.svg" alt="Tests straight on the model">
+  </section>
+
+  <section class="slide" data-id="t5-straight-2">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests straight on the model</h2>
+    <img class="tree-img" src="rysunki/straight-2.svg" alt="Tests straight on the model">
+  </section>
+
+  <section class="slide" data-id="adv-looks">
+    <p class="kicker">Task 6 · debrief · observable-behavior-test-advisor</p>
+    <h2>What the advisor looks at, before it proposes a single test</h2>
+    <ul class="advl"><li><span class="ai">👤</span><b>Who notices?</b> Which person sees the effect: a manager, a guest, accounting. No one? Maybe there's nothing to test.</li><li><span class="ai">📍</span><b>Where is it visible?</b> Somewhere else than where it was written: another screen, endpoint, report, invoice. Not the row you just saved.</li><li><span class="ai">🧱</span><b>Behaviour or structure?</b> A price, a refusal, a message, not a field, a parent, an attribute.</li><li><span class="ai">❓</span><b>Intended or accidental?</b> Today's behaviour may be a bug nobody noticed. Pin it as “current behaviour”, ask the business.</li><li><span class="ai">📭</span><b>Does anyone use it?</b> An event nobody listens to, a flag nobody reads: don't assert on it.</li><li><span class="ai">⚖️</span><b>Twins and refusals</b> The same world with the opposite outcome. A refusal also means nothing changed: compare before and after.</li></ul>
+  </section>
+
+  <section class="slide" data-id="adv-code" data-step="0">
+    <p class="kicker">Task 6 · debrief · observable-behavior-test-advisor</p>
+    <h2>The advisor’s questions, on the group code</h2>
+    <p class="lead-note">“How should I test moving and adding a campsite?” 40 s, it asked before it proposed anything.</p>
+    <ol class="b advq"><li class="reveal">How does a campsite get moved to another region: an existing operation, a manual data change, or a planned feature?</li><li class="reveal">Which effects does the business actually care about when a campsite joins or changes region?</li><li class="reveal">For adding a campsite, what does “done” mean, beyond “the group was saved with parent X”?</li><li class="reveal">A campsite with its own default tariff: after a move, should it keep it rather than take the new region's?</li><li class="reveal">Is a move across markets (HR → IT) allowed at all?</li></ol>
+  </section>
+
+  <section class="slide" data-id="adv-tests" data-step="0">
+    <p class="kicker">Task 6 · debrief · observable-behavior-test-advisor</p>
+    <h2>The advisor’s questions, on the plain Claude tests</h2>
+    <p class="lead-note">“Review my assertions.” 42 s.</p>
+    <ol class="b advq"><li class="reveal">Moving edits the entity through the DAO. Accept this helper as a stand-in, or treat it as a finding?</li><li class="reveal">You assert one rule through two implementations. Deliberate, or one business outcome: a card working at a Rovinj pedestal?</li><li class="reveal">Is the real outcome “an Istria regional admin can edit Pula in the console, and a Dalmatia admin can't”?</li><li class="reveal">getParent() checks the entity field. Is there a view where a user actually sees where the campsite hangs?</li><li class="reveal">Should this test go through GroupService, or through GroupApiService as a console user would?</li></ol>
+  </section>
+
+  <section class="slide" data-id="t5-shell-1">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests through a shell</h2>
+    <img class="tree-img" src="rysunki/shell-1.svg" alt="Tests through a shell">
+  </section>
+
+  <section class="slide" data-id="t5-shell-2">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests through a shell</h2>
+    <img class="tree-img" src="rysunki/shell-2.svg" alt="Tests through a shell">
+  </section>
+
+  <section class="slide" data-id="t5-shell-3">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests through a shell</h2>
+    <img class="tree-img" src="rysunki/shell-3.svg" alt="Tests through a shell">
+  </section>
+
+  <section class="slide" data-id="t5-shell-4">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests through a shell</h2>
+    <img class="tree-img" src="rysunki/shell-4.svg" alt="Tests through a shell">
+  </section>
+
+  <section class="slide" data-id="t5-shell-5">
+    <p class="kicker">Task 6 · debrief</p>
+    <h2>Tests through a shell</h2>
+    <img class="tree-img" src="rysunki/shell-5.svg" alt="Tests through a shell">
+      <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-compare/">Plain Claude vs characterization-test-groups: the comparison</a></p>
+  </section>
+
+  <section class="slide" data-id="t5-compare">
+    <p class="kicker">Task 6 · debrief · the same two behaviours, two runs</p>
+    <h2>Plain Claude vs characterization-test-groups</h2>
+    <table class="runs cmp"><thead><tr><th></th><th>Plain Claude</th><th>characterization-test-groups</th></tr></thead><tbody><tr><td>Time</td><td>90 s, one prompt</td><td>6 min</td></tr><tr><td>Tests</td><td>6, all green</td><td>4, all green</td></tr><tr><td>Model words in the tests</td><td><b class='bad'>group</b> ×77, <b class='bad'>GroupService</b> ×31</td><td>0 in scenario, DSL, port (a script checks)</td></tr><tr><td>The model lives</td><td>everywhere: fixtures, actions, asserts</td><td>only in the driver</td></tr><tr><td>The asserts check</td><td>the tree: parent, <code>validateGroupTree()</code>, ids</td><td>what a guest sees: card accepted at a pedestal</td></tr><tr><td>“Move campsite” (not in the system)</td><td>written in the test, <code>setParent</code></td><td>written in the driver, reported as a finding</td></tr><tr><td>Guards anything?</td><td>not checked</td><td>broken once: red from the assert</td></tr><tr><td>After the model changes</td><td><b class='bad'>0 of 6</b> survive</td><td>scenarios stay, write a second driver</td></tr></tbody></table>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-compare/">The full table, the code of both and the skill links</a> · <a href="https://github.com/pilloPl/legacy-ai-skille/tree/characterization-tests/characterization-test-groups">characterization-test-groups</a></p>
+  </section>
+
+  <section class="slide" data-id="ct-how">
+    <p class="kicker">Task 6 · debrief · the skill, step by step</p>
+    <h2>characterization-test-groups</h2>
+    <table class="runs how"><thead><tr><th>Step</th><th>What happens</th><th>Who decides</th></tr></thead><tbody>
+      <tr><td>1. Conventions</td><td>Base class, fixtures, assertion library and run command, copied from the nearest existing tests</td><td>LLM</td></tr>
+      <tr><td>2. Forbidden words</td><td>Class, method, field and table names of the island, split into words. Plus 20 built-in tree words: group, parent, subtree… Business words are allowed, each with a why</td><td>script, LLM allows</td></tr>
+      <tr><td>3. Effects</td><td>Every rule that reads the structure at run time, checked against the demo data. You pick 1–2</td><td>LLM, you choose</td></tr>
+      <tr><td>4. Scenario, DSL, port</td><td>Written first, against a port that throws. Checked until no forbidden word is left</td><td>LLM, script checks</td></tr>
+      <tr><td>5. Driver</td><td>The port on the old system: the only place with old words. Green, with more than 0 tests run</td><td>LLM, Maven</td></tr>
+      <tr><td>6. Break once</td><td>One <code>then</code> changed: red from the assertion, restored, green again</td><td>script</td></tr>
+      <tr><td>7. Report</td><td>What is tested, what was left out and why</td><td>LLM</td></tr>
+    </tbody></table>
+    <p class="lead-note">A new model means a new driver. Scenario, DSL and port stay, so you can forbid the agent to touch them and use them as a gate.</p>
+  </section>
+
+  <section class="slide task" data-id="tests-wf">
+    <p class="kicker">Task 7 · Tests, as a short workflow</p>
+    <h2>Another method: a campsite's default price</h2>
+    <div class="task-body">
+    <div class="out">
+      <p><code>POST /api/console/tariff/setCampsiteDefaultTariff</code></p>
+      <ul class="b">
+        <li>1. Start <code>/tests-workflow</code> and watch the dashboard</li>
+        <li>2. Add step 6: a second driver for the same port, through the console screen</li>
+        <li>3. Propose a gate for scenarios, DSL and port left untouched: where in the workflow, and how?</li>
+        <li>4. Or do you want them touched? When, and who decides?</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/tests-workflow/">pillopl.github.io/campsite-power-nrd/tests-workflow</a></p>
+  </section>
+
+  <section class="slide" data-id="wf">
+    <p class="kicker">Task 7 · debrief · click a step</p>
+    <h2>The workflow: who does what, and what you can trust without reading</h2>
+    <div class="wfwrap">
+      <div class="wfcol"><button class="wfs mix" data-k="1"><b>1</b> Clients of the method<small>script + new agent</small></button><button class="wfs" data-k="2"><b>2</b> Advisor, answers itself<small>new agent (fresh context)</small></button><button class="wfs you" data-k="3"><b>3</b> Pick 1–2 effects<small>you</small></button><button class="wfs" data-k="4"><b>4</b> Write the tests<small>new agent (fresh context)</small></button><button class="wfs det" data-k="5"><b>5</b> Gates<small>script</small></button><p class="wfleg"><span class="l det">script · deterministic</span><span class="l">LLM · new agent</span><span class="l mix">both</span><span class="l you">you</span></p></div>
+      <div class="wfdet"><div class="wfd on" data-k="0"><p class="hint">Click a step. Green border: a script decides, you can trust it without reading. Purple: an LLM in a fresh context, read it. State: one JSON file, the dashboard reads it.</p><p class="lk"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/">All results of the recorded run</a></p></div><div class="wfd" data-k="1"><h3>1. Clients of the method</h3><p class="who"><b>Who:</b> script + new agent · <b>Deterministic:</b> mixed</p><p>CodeGraph lists the static callers (deterministic). Then an agent reads the code for what static analysis misses: the generic <code>getBean()</code> in the web service, the console screen calling the URL as a string. The dashboard counts both, in two colours.</p><p class="lk"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/#clients">Clients found</a></p></div><div class="wfd" data-k="2"><h3>2. Advisor, answers itself</h3><p class="who"><b>Who:</b> new agent (fresh context) · <b>Deterministic:</b> no</p><p>observable-behavior-test-advisor asks its questions and answers them from the code. Every answer is tagged: <span class='g'>from the code</span> (file:line) or <span class='y'>assumption</span>. Then it lists the effects: what people can observe, where, who.</p><p class="lk"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/#advisor">Questions and answers</a> · <a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/#effects">Effects</a></p></div><div class="wfd" data-k="3"><h3>3. Pick 1–2 effects</h3><p class="who"><b>Who:</b> you · <b>Deterministic:</b> –</p><p>Normally you. In the recorded run the workflow took the advisor's recommendation and marked it yellow. Your job in the task: which yellow answers would you reject?</p><p class="lk">&nbsp;</p></div><div class="wfd" data-k="4"><h3>4. Write the tests</h3><p class="who"><b>Who:</b> new agent (fresh context) · <b>Deterministic:</b> no</p><p>characterization-test-groups: scenario → DSL → port → driver. Group words are forbidden, pricing words allowed. It doesn't know how the advisor reasoned, only the picked effects.</p><p class="lk"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/#tests">The tests</a></p></div><div class="wfd" data-k="5"><h3>5. Gates</h3><p class="who"><b>Who:</b> script · <b>Deterministic:</b> yes</p><p>vocab-check (no model words outside the driver), <code>mvn test</code> green with more than 0 tests, break-once (one then broken: red from the assert, then green). Red → back to step 4 with the gate output, at most twice, then you decide.</p><p class="lk"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/#gates">Gate results</a></p></div></div>
+    </div>
+  </section>
+
+  <section class="slide" data-id="wf-video">
+    <p class="kicker">Task 7 · debrief · the recorded run, 9:20 cut to 85 s</p>
+    <h2>The dashboard, live</h2>
+    <video class="wfvid" src="video/tests-workflow.mp4" poster="video/tests-workflow-poster.png" controls preload="metadata"></video>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/">All results of this run</a> · <a href="https://pillopl.github.io/campsite-power-nrd/results/tests-workflow/dashboard/dashboard.html">the dashboard itself</a></p>
+  </section>
+
+  <section class="slide task" data-id="second-model">
+    <p class="kicker">Task 8 · A second model</p>
+    <h2>A new model of the default tariff. The tests are its specification</h2>
+    <div class="task-body">
+    <div class="out">
+      <ul class="b">
+        <li>1. Take our tests (commands on the page). Plan mode: <code>Shift+Tab</code>, then the prompt</li>
+        <li>2. Read the plan. What does it decide that the scenarios don't say?</li>
+        <li>3. Review it: does it make sense? Then build the prototype, in memory</li>
+        <li>4. Gates: behaves like the old one? Doesn't delegate to it? Wasn't copied from it?</li>
+      </ul>
+    </div>
+    </div>
+    <p class="repo"><a href="https://pillopl.github.io/campsite-power-nrd/second-model/">pillopl.github.io/campsite-power-nrd/second-model</a></p>
+  </section>
+
+</div>
+
+<script>
+// Keys: ← → slides, Enter starts the poll animation, Q hides/shows the poll questions. #N in the URL opens slide N.
+// Speaker notes live only in prowadzacy.html (never in this file). This page just announces the current slide
+// (BroadcastChannel + window.opener) and accepts keys sent from the notes window.
+const stage = document.getElementById('stage');
+const slides = [...document.querySelectorAll('.slide')];
+let cur = 0;
+try { cur = Math.min(slides.length - 1, +(sessionStorage.getItem('slide') || 0)); } catch (e) {}
+const hash = location.hash.match(/^#(\d+)$/);
+if (hash) cur = +hash[1] - 1;
+let chan = null;
+// ?preview=1: a silent copy for the next-slide box in the notes window (no announce, no keys, no URL/session writes)
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+try { if (!PREVIEW) chan = new BroadcastChannel('deck'); } catch (e) {}
+
+function announce() {
+  if (PREVIEW) return;
+  const msg = { deck: 'slide', i: cur, n: slides.length, id: slides[cur].dataset.id,
+    title: (slides[cur].querySelector('h1, h2') || {}).textContent || '',
+    next: cur + 1 < slides.length ? ((slides[cur + 1].querySelector('h1, h2') || {}).textContent || '') : '',
+    nextId: cur + 1 < slides.length ? slides[cur + 1].dataset.id : '',
+    all: slides.map(sl => ({ id: sl.dataset.id, title: (sl.querySelector('h1, h2') || {}).textContent || sl.dataset.id })) };
+  try { chan && chan.postMessage(msg); } catch (e) {}
+  try { window.opener && window.opener.postMessage(msg, '*'); } catch (e) {}
+}
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+}
+// steps inside a slide: 1 extra step when the slide has a drawing (.flow) before the lens
+// a slide with a lens tour (iframe ?trasa=…, data-stops="N"): after the drawing, every arrow is one stop of the tour
+const tourOf = sl => sl.querySelector('iframe[src*="trasa="]');
+const stopsOf = sl => +(sl.dataset.stops || 0);
+const baseOf = sl => (sl.querySelector('.flow') ? 1 : 0);
+const steps = sl => stopsOf(sl) ? baseOf(sl) + stopsOf(sl) - 1 : Math.max(sl.querySelector('.flow, .side') ? 1 : 0, sl.querySelectorAll('.reveal').length);
+// the lens gets the stop number, the slide shows the stop's comment; one stop forward is animated, any other jump is not
+const lastStop = new WeakMap();
+function syncTour(sl, instant) {
+  if (!stopsOf(sl)) return;
+  const step = +(sl.dataset.step || 0), k = step - baseOf(sl);
+  sl.classList.toggle('at-last', step === steps(sl));
+  sl.querySelectorAll('.stopcap').forEach(c => c.classList.toggle('on', +c.dataset.k === k + 1));
+  const nr = sl.querySelector('.stopnr');
+  if (nr) nr.textContent = k < 0 ? '' : (k + 1) + '/' + stopsOf(sl);
+  const f = tourOf(sl), prev = lastStop.get(sl);
+  if (k >= 0 && k !== prev && f && f.contentWindow) f.contentWindow.postMessage({ lens: 'stop', k, animuj: !instant && k === prev + 1 }, '*');
+  lastStop.set(sl, k);
+}
+// .reveal elements show one per Enter/→, in document order
+slides.forEach(sl => new MutationObserver(() => { sl.querySelectorAll('.reveal').forEach((r, k) => r.classList.toggle('on', k < +(sl.dataset.step || 0))); syncTour(sl); })
+  .observe(sl, { attributes: true, attributeFilter: ['data-step'] }));
+function show(i, fromEnd = false) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle('active', k === cur));
+  if (steps(slides[cur])) slides[cur].dataset.step = fromEnd ? steps(slides[cur]) : 0;
+  lastStop.delete(slides[cur]); syncTour(slides[cur], true);
+  if (!PREVIEW) try { sessionStorage.setItem('slide', cur); } catch (e) {}
+  // the slide number lives in the URL, so Back from a linked page returns to this slide
+  if (!PREVIEW) try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  announce();
+}
+const handlers = [];
+function key(k) {
+  const sl = slides[cur], st = +(sl.dataset.step || 0);
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') st < steps(sl) ? (sl.dataset.step = st + 1) : show(cur + 1);
+  if (k === 'ArrowLeft' || k === 'PageUp') st > 0 ? (sl.dataset.step = st - 1) : show(cur - 1, true);
+  if (k === 'q' || k === 'Q') { const q = document.querySelector('.qs'); q.style.display = q.style.display === 'none' ? '' : 'none'; }
+  handlers.forEach(h => h(k));
+}
+function remote(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.deck === 'key') key(d.key);
+  if (d.deck === 'goto') show(+d.i);
+  if (d.deck === 'hello') announce();
+}
+addEventListener('resize', fit);
+if (!PREVIEW) { addEventListener('keydown', e => key(e.key)); addEventListener('message', e => remote(e.data)); }
+// a lens that has just loaded asks where it should stand
+addEventListener('message', e => {
+  if (!e.data || e.data.deck !== 'lens-ready') return;
+  slides.forEach(sl => { const f = tourOf(sl); if (f && f.contentWindow === e.source) { lastStop.delete(sl); syncTour(sl, true); } });
+});
+if (chan) chan.onmessage = e => remote(e.data);
+fit(); show(cur);
+
+// Poll animation: You → Claude Code, a few turns of the loop Claude Code ⇄ LLM
+// (the terminal shows only "Reading…" and the like), then the answer comes back.
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const boxes = { you: $('b-you'), cc: $('b-cc'), llm: $('b-llm') };
+const dot = $('dot'), status = $('status');
+function light(k) { Object.entries(boxes).forEach(([n, b]) => b.classList.toggle('on', n === k)); }
+function along(id, ms, reverse) {
+  const path = $(id), len = path.getTotalLength();
+  return new Promise(res => {
+    dot.style.display = '';
+    const t0 = performance.now();
+    function f(t) {
+      const p = Math.min(1, (t - t0) / ms), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const pt = path.getPointAtLength(len * (reverse ? 1 - e : e));
+      dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+      p < 1 ? requestAnimationFrame(f) : (dot.style.display = 'none', res());
+    }
+    requestAnimationFrame(f);
+  });
+}
+async function turn() {
+  await along('w-go', 900); light('llm'); await sleep(700);
+  await along('w-back', 900); light('cc'); await sleep(500);
+}
+async function run() {
+  for (;;) {
+    status.textContent = ''; light('you'); await sleep(900);
+    await along('w-in', 1100); light('cc'); await sleep(500);
+    for (const st of ['✻ Thinking…', '✻ Searching…']) {
+      status.textContent = st; await turn();
+    }
+    await along('w-go', 900); light('llm'); await sleep(700);
+    await along('w-back', 900); light('cc'); await sleep(400);
+    await along('w-in', 1100, true); status.textContent = ''; light('you'); await sleep(2200);
+    light(null); await sleep(800);
+  }
+}
+document.querySelectorAll('.wfs').forEach(b => b.addEventListener('click', () => {
+  const sl = b.closest('.slide');
+  sl.querySelectorAll('.wfs').forEach(x => x.classList.toggle('cur', x === b));
+  sl.querySelectorAll('.wfd').forEach(d => d.classList.toggle('on', d.dataset.k === b.dataset.k));
+}));
+let started = false;
+handlers.push(k => {
+  if (k === 'Enter' && !started && slides[cur].id === 'poll-slide') { started = true; run(); }
+});
+</script>
+</body>
+</html>

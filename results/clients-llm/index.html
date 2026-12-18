@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clients of the island: one LLM run</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><style>
+:root{--tlo:#f4efe6;--tlo-2:#ece4d6;--tekst:#201a16;--mocny:#2b2420;--przygaszony:#6b5f54;--akcent:#b5632b;--akcent-jasny:#d07a3e;
+  --cyjan:#1f7a73;--ramka:#d8cdbb;--panel:#fbf8f2;--kod:#efe7da;--link:#b5632b;
+  --font-display:"Fraunces",Georgia,serif;--font-body:"IBM Plex Sans","Segoe UI",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --cien:0 1px 2px rgba(60,40,20,.05),0 10px 30px -12px rgba(60,40,20,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme=dark]{--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--tlo)}
+body{margin:0;min-height:100vh;background:var(--tlo);color:var(--tekst);font:17px/1.7 var(--font-body);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(180deg,transparent 40%,color-mix(in oklab,var(--cyjan) 6%,transparent))}
+.wrap{max-width:900px;margin:0 auto;padding-inline:20px}
+.hero{position:relative;overflow:hidden;padding-block:clamp(36px,6vw,72px) clamp(32px,5vw,56px);border-bottom:1px solid var(--ramka);
+  background:radial-gradient(120% 80% at 85% -10%,color-mix(in oklab,var(--akcent) 22%,transparent),transparent 60%),
+    radial-gradient(90% 70% at -10% 110%,color-mix(in oklab,var(--cyjan) 20%,transparent),transparent 55%),
+    linear-gradient(160deg,var(--tlo),var(--tlo-2))}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:linear-gradient(var(--ramka) 1px,transparent 1px),linear-gradient(90deg,var(--ramka) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent);mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent)}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);margin:0;letter-spacing:-.015em}
+.eyebrow{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--akcent);margin:0 0 14px}
+.metryczka{font-family:var(--font-mono);font-size:.82rem;color:var(--przygaszony);margin:16px 0 0}
+.metryczka strong{color:var(--akcent);font-weight:500}
+.intro{color:var(--przygaszony);font-size:clamp(1.05rem,2.2vw,1.22rem);max-width:62ch;margin:18px 0 0}
+main{padding-block:clamp(28px,5vw,56px) 96px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:560;line-height:1.15;margin:1.8em 0 .55em;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3.2vw,2rem)}
+h3{font-size:1.2rem}
+main>h2:first-child,article>h2:first-child{margin-top:0}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+a:hover{color:var(--akcent-jasny)}
+p{margin:.8em 0}
+strong{color:var(--mocny)}
+.film{display:inline-flex;align-items:center;gap:10px;margin:8px 0 20px;padding:12px 20px;border-radius:999px;background:var(--akcent);color:#fff;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.film:hover{color:#fff;filter:brightness(1.07)}
+ol.spis{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+ol.spis>li{background:var(--panel);border:1px solid var(--ramka);border-radius:16px;padding:22px 24px;box-shadow:var(--cien)}
+ol.spis>li>.modul-tyt{font-family:var(--font-display);font-size:1.35rem;font-weight:560;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+ol.spis>li>.modul-tyt small{font-family:var(--font-mono);color:var(--przygaszony);font-weight:400;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.zadania{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.zadania a{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--ramka);border-radius:12px;background:var(--tlo);color:var(--tekst);text-decoration:none;font-weight:500;transition:border-color .12s,transform .12s}
+.zadania a:hover{border-color:var(--akcent);color:var(--akcent);transform:translateX(2px)}
+.zadania a .nr{font-family:var(--font-display);color:var(--akcent);font-size:1.15rem;min-width:1.4em}
+nav.okruszki{font-size:.92rem;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:8px}
+nav.okruszki a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--przygaszony);padding:6px 14px;border:1px solid var(--ramka);border-radius:999px;background:color-mix(in oklab,var(--panel) 80%,transparent)}
+nav.okruszki a:hover{color:var(--akcent);border-color:var(--akcent)}
+.zadanie+.zadanie{border-top:1px solid var(--ramka);padding-top:8px;margin-top:48px}
+.zmiany{border:2px solid #c0392b;background:color-mix(in oklab,#c0392b 9%,var(--panel));border-radius:14px;padding:4px 22px 10px;margin:24px 0}
+.zmiany>h2,.zmiany>h3{color:#c0392b}
+.miro{display:inline-flex;align-items:center;gap:10px;margin:4px 0 12px;padding:9px 16px 9px 10px;border-radius:12px;background:#ffd02f;color:#050038;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.miro:hover{filter:brightness(1.05);text-decoration:none}.miro svg{flex:none}
+.wnioski{background:var(--panel);border:1px solid var(--ramka);border-left:4px solid var(--akcent);padding:8px 24px;border-radius:0 14px 14px 0;margin-top:28px;box-shadow:var(--cien)}
+.wnioski h2{margin-top:.6em;font-size:1.3rem}
+.notatki{margin-top:24px;border:1px dashed var(--ramka);border-radius:12px;padding:8px 18px;background:var(--panel)}
+.notatki summary{cursor:pointer;color:var(--przygaszony);font-weight:600}
+pre{background:var(--panel);border:1px solid var(--ramka);padding:16px 18px;border-radius:14px;overflow-x:auto;font-size:.86rem;line-height:1.65}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--kod);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0}
+blockquote{margin:18px 0;padding:6px 20px;border-left:4px solid var(--cyjan);background:var(--panel);border-radius:0 12px 12px 0;color:var(--przygaszony)}
+/* polecenie: kroki, prompty, komendy */
+.czat{position:relative;overflow:hidden;margin:0 0 24px;border:1px solid var(--ramka);border-radius:18px;box-shadow:var(--cien);
+  background:linear-gradient(180deg,color-mix(in oklab,var(--cyjan) 14%,var(--panel)),var(--panel) 70%)}
+.czat .scena{display:block;width:100%;height:96px}
+.czat .scena .niebo{fill:color-mix(in oklab,var(--cyjan) 18%,var(--panel))}
+.czat .scena .gory{fill:color-mix(in oklab,var(--cyjan) 34%,var(--panel))}
+.czat .scena .las{fill:color-mix(in oklab,var(--cyjan) 62%,var(--tekst))}
+.czat .scena .laka{fill:color-mix(in oklab,#6a9a3c 55%,var(--panel))}
+.czat .scena .namiot{fill:var(--akcent)}
+.czat .scena .slupek{fill:var(--mocny)}
+.czat .scena .iskra{fill:#f3c74a}
+.czat .tresc{padding:4px 20px 18px}
+.czat h3{margin:0 0 4px;font:600 1.2rem/1.3 var(--font-display);color:var(--mocny)}
+.czat p{margin:0 0 12px;color:var(--przygaszony)}
+.czat ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px}
+.czat li{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.35;color:var(--przygaszony)}
+.czat li img{width:38px;height:38px;border-radius:50%;flex:none}
+.czat li b{color:var(--mocny)}
+.czat nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.czat nav span{font-weight:600;color:var(--mocny);margin-right:4px}
+.czat a{padding:6px 14px;border-radius:999px;border:1px solid var(--cyjan);color:var(--cyjan);background:var(--panel);text-decoration:none;font-weight:600}
+.czat a:hover{background:var(--cyjan);color:var(--panel)}
+.czat.asystent{background:linear-gradient(180deg,color-mix(in oklab,var(--akcent) 12%,var(--panel)),var(--panel) 70%)}
+.czat.asystent .tresc{padding-top:16px}
+article.zadanie>ol{list-style:none;counter-reset:krok;padding:0;margin:18px 0;display:grid;gap:16px}
+article.zadanie>ol>li{counter-increment:krok;position:relative;background:var(--panel);border:1px solid var(--ramka);border-radius:16px;
+  padding:18px 22px 16px 64px;box-shadow:var(--cien)}
+article.zadanie>ol>li::before{content:counter(krok);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:var(--akcent);color:#fff;font:600 .95rem/1 var(--font-display)}
+.ramka{position:relative;margin:14px 0}
+.ramka>.etykieta{position:absolute;left:14px;top:-10px;font:600 .68rem/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;background:var(--tlo);border:1px solid var(--ramka);color:var(--przygaszony)}
+.ramka>.kopiuj{position:absolute;right:10px;top:10px;font:500 .74rem/1 var(--font-mono);padding:6px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--ramka);background:var(--tlo);color:var(--przygaszony)}
+.ramka>.kopiuj:hover{color:var(--akcent);border-color:var(--akcent)}
+.ramka.prompt>blockquote{margin:0;padding:46px 20px 14px;border:1px solid color-mix(in oklab,var(--cyjan) 45%,var(--ramka));border-left:4px solid var(--cyjan);
+  border-radius:14px;background:color-mix(in oklab,var(--cyjan) 7%,var(--panel));color:var(--tekst);font-size:.97rem;line-height:1.65}
+.ramka.prompt>blockquote p{margin:.3em 0}
+.ramka.prompt>.etykieta{color:var(--cyjan);border-color:color-mix(in oklab,var(--cyjan) 45%,var(--ramka))}
+.ramka.kod>pre{margin:0;padding-top:50px}
+.ramka .system{position:absolute;right:92px;top:10px;display:flex;gap:4px}
+.ramka .system button{font:500 .72rem/1 var(--font-mono);padding:6px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--tlo);color:var(--przygaszony)}
+.ramka .system button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:18px 0;background:var(--panel);border:1px solid var(--ramka);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--ramka)}
+th{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--przygaszony);background:var(--kod)}
+tr:last-child td{border-bottom:0}
+td code{color:var(--akcent)}
+img{max-width:100%;border-radius:10px}
+figure.video{margin:24px 0;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--ramka);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);background:#000}
+figure.video video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+figure.video figcaption{position:absolute;left:14px;top:12px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:#f4efe6;background:rgba(20,16,12,.6);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none}
+hr{border:none;border-top:1px solid var(--ramka);margin:32px 0}
+footer.stopka{border-top:1px solid var(--ramka);padding-block:36px;color:var(--przygaszony);font-size:.85rem}
+.drogi{margin:14px 0}
+.drogi .wybor{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.drogi .wybor button{font:600 .9rem/1 var(--font-body);padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--panel);color:var(--przygaszony)}
+.drogi .wybor button:hover{border-color:var(--akcent);color:var(--akcent)}
+.drogi .wybor button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+.drogi>section>h3:first-child{margin-top:.9em}
+@media print{
+  .drogi .wybor{display:none}
+  .drogi>section[hidden]{display:block}
+  body{background:#fff;color:#000;font-size:11pt}
+  .hero{background:none;border:none;padding:0}
+  .hero::before{display:none}
+  .wrap{max-width:none;padding:0}
+  main{padding:0}
+  a{color:#000;text-decoration:underline}
+  .film,nav.okruszki a{color:#000;background:none;border:none;padding:0}
+  ol.spis>li,.zadania a,.notatki,.wnioski,pre,table{box-shadow:none;border:1px solid #ccc;background:none}
+  figure.video{border:1px solid #ccc;box-shadow:none;background:none}
+  figure.video video{display:none}
+  figure.video figcaption{position:static;color:#000;background:none;padding:8px 12px}
+  .zadanie+.zadanie{page-break-before:always;border:none}
+  nav,footer.stopka{display:none}
+  pre,table,blockquote{page-break-inside:avoid}
+}
+</style></head><body><header class="hero"><div class="wrap"><nav class="okruszki"><a href="../../">🧭 Training home</a></nav><p class="eyebrow">🧪 Result</p><h1>Clients of the island: one LLM run</h1><p class="intro">A plain prompt, read-only tools, no skills.</p></div></header><main class="wrap"><article class="zadanie"><h2>Setup</h2>
+<ul><li>A fresh clone of <code>campsite-power-nrd</code>, with no CodeGraph index.</li><li><code>claude -p</code> (Claude Code 2.1.311). Read-only tools only: <code>Read</code>, <code>Grep</code>, <code>Glob</code>. No MCP servers, skills disabled, no Bash.</li><li>The run was done once and not repeated.</li><li>Time: <strong>145 s</strong>. The model made 34 turns and 33 tool calls (24 Grep, 6 Read, 3 Glob) and wrote about 16k output tokens.</li></ul>
+<div class="ramka kod"><span class="etykieta">⌨️ Terminal</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-bash">claude -p &quot;&lt;prompt&gt;&quot; --setting-sources project,local \
+  --append-system-prompt &quot;Reply and write every file in English.&quot; \
+  --tools Read,Grep,Glob --allowedTools Read,Grep,Glob \
+  --strict-mcp-config --disable-slash-commands</code></pre></div>
+<h2>💬 Prompt</h2>
+<div class="ramka kod"><span class="etykieta">🧩 text</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-text">Who calls the group island (Group / GroupService and the other files listed below)? List every client outside
+the island: class, method, line, and which island class and method it calls. Are classes the only interesting
+clients? If you find other kinds of clients, list them too.
+
+Island files:
+&lt;the 25 files of the island&gt;</code></pre></div>
+<h2>Result</h2>
+<h3>What it returned</h3>
+<ul><li><strong>A table of 41 classes.</strong> Each row has a line number and the island class and method it calls.</li><li><strong>15 classes that only hold <code>Group</code> as a type.</strong> Six are in the group package (<code>GroupManager</code>, <code>GroupMapper</code>, <code>GroupTreeFactory</code>, <code>IsLinkedToGroup</code>, <code>IssuerTenantService</code>, <code>ExportCampsiteName</code>). Nine are JPA entities with a group relation (<code>Pedestal</code>, <code>Guest</code>, <code>Stay</code>, <code>Order</code>, …).</li><li><strong>Eight kinds of client that are not Java calls:</strong>
+<ol><li>The REST layer: <code>GroupWebService</code> → <code>GroupApi</code> → <code>GroupApiService</code>, 9 endpoints under <code>/api/console/group/*</code>.</li><li>The frontend: <code>OrganisationPage.tsx:102–134</code> and <code>IssuerExchangePage.tsx</code>.</li><li>The Quartz wiring of <code>GroupValidityControlJob</code>.</li><li>Events: <code>CheckWelcomeCardAdoptionEvent</code>, plus <code>BOOT_NOTIFICATION</code> and <code>SUPPLY_STOPPED</code> from the pedestal link handlers.</li><li>Spring Data dispatch to <code>GroupDaoImpl</code>.</li><li><strong>SQL in <code>sqls.xml</code> that repeats the island's rules.</strong> These are recursive walks of <code>TBL_GROUP</code> in 7 DAOs. The answer quotes the comment at <code>sqls.xml:142</code>, which says one query uses "the same rule as findAcceptingGroupIds and GroupServiceHelper.getAcceptanceAgreements".</li><li>JPQL filters on <code>x.group.id</code>.</li><li>The database itself: views, foreign keys, demo seed scripts.</li></ol></li><li><strong>Tests:</strong> about 95 test classes, not listed one by one.</li><li><strong>Notes on where the island ends:</strong>
+<ul><li>Classes that probably belong in the island: <code>GroupManager</code>, <code>GroupMapper</code>, <code>GroupTreeFactory</code>, <code>DefaultTariffService</code>, <code>GroupDao</code>.</li><li>Island classes with no outside client: <code>IssuerCodeService</code> is used only by its test.</li></ul></li></ul>
+<h3>How accurate</h3>
+<p>We checked six cited lines against the code (<code>GroupValidityControlJob:28</code>, <code>MapApiService:65–66</code>, <code>LocalCardListService:151</code>, <code>UserinfoService:384, 388</code>) and all six are correct. One weak row: <code>SupplySessionManager:5</code> is an <code>import</code> line, not a call. The frontend lines and the <code>sqls.xml:142</code> comment also check out.</p>
+<h3>Compared with CodeGraph and entry-flows</h3>
+<ul><li>Together, CodeGraph and entry-flows find 66 Java client classes. The LLM names <strong>52</strong> of them.</li><li>It misses <strong>14</strong>:
+<ul><li><strong>8 classes reached through chained calls.</strong> These are <code>PedestalMapper</code>, <code>GuestMapper</code>, <code>MonitoringMapper</code>, <code>SupplySessionMapper</code>, <code>HouseCardMapper</code>, <code>PedestalLinkServiceV1</code>, <code>PedestalLinkServiceV2</code> and <code>PedestalLinkV3Handler</code>, which read the group through <code>pedestal.getGroup().getId()</code> or <code>getDisplayName()</code>. CodeGraph misses the same 8. The answer says why: "I listed the classes that hold or receive it, not every <code>group.getId()</code> call." <code>PedestalLinkServiceV2.socketStatus:318</code> sends the group id out of the system in a status event.</li><li><strong>6 classes that call only <code>Userinfo.getUsername()</code>/<code>getName()</code> or <code>Group.getType()</code>.</strong> These are <code>TariffService</code>, <code>ErpBillingApiService</code>, <code>Commissioning</code>, <code>CommissioningApiService</code>, <code>CommissioningMapper</code> and <code>GroupType</code>. The answer says it listed only the group-scope methods of <code>Userinfo</code>.</li></ul></li><li><strong>The <code>getBean()</code> path: yes.</strong> It read <code>GroupWebService</code> and wrote out the whole chain <code>GroupWebService</code> → <code>GroupApi</code> → <code>GroupApiService</code>. It did not connect the pedestal link endpoints to <code>Authorization</code>/<code>ValidationService</code>. Those handlers appear in the answer only as event publishers.</li><li><strong>SQL and table readers: yes, and that is the strongest part of the answer.</strong> It names 7 DAOs with SQL on <code>TBL_GROUP</code>, the views and the seed scripts. Neither graph tool links the DAOs to the island.</li></ul>
+<h3>For the debrief</h3>
+<ul><li>"One run missed the mappers": the run above left out the five mappers and the three pedestal link classes. All of them read the group through a chained call. One of them, <code>PedestalLinkServiceV2.socketStatus:318</code>, sends the group id to the outside world.</li><li>The answer made its own scope decisions (no <code>getUsername()</code> callers, no <code>group.getId()</code> calls) and stated them at the end. Another run can draw the line elsewhere. Earlier runs showed different list shapes from run to run.</li><li>The answer has no count of caller methods, so you cannot check it for completeness. It is good at kinds of client (frontend, SQL, events) that a call graph cannot show.</li></ul>
+<h3>Full answer (unedited)</h3>
+<h4>Clients of the group island</h4>
+<p>There's no <code>.codegraph/</code> in this repo, so this comes from ripgrep over all modules. Calls between two island members are left out. Production clients come first, then the other kinds of client.</p>
+<h5>1. Java classes in production code</h5>
+<table><thead><tr><th>Client (class.method context)</th><th>Line</th><th>Island class.method called</th></tr></thead><tbody><tr><td><strong>GroupValidityControlJob</strong>.executeInternal (campsite-server)</td><td>28</td><td>GroupService.collectValidityErrors</td></tr><tr><td><strong>IssuerExchangeImportService</strong></td><td>101</td><td>GroupService.findManageable</td></tr><tr><td></td><td>199</td><td>SiteTenantService.findSiteTenantNameFor</td></tr><tr><td></td><td>214</td><td>Group (via <code>guest.getGroup()</code>)</td></tr><tr><td><strong>IssuerExchangeService</strong></td><td>145</td><td>IssuerCardImportService.importCard</td></tr><tr><td></td><td>202</td><td>GroupService.fetchNetworkCardIssuerGroup</td></tr><tr><td></td><td>214</td><td>WhitelistFilterService.isSynchronizableForExport</td></tr><tr><td><strong>IssuerApiService</strong></td><td>193 / 225 / 240</td><td>WhitelistFilterService.findFiltersOfSubtree / saveFilter / deleteFilter</td></tr><tr><td></td><td>194, 252, 264</td><td>Userinfo.getGroup(ISSUER)</td></tr><tr><td></td><td>252, 264</td><td>GroupService.isManageable</td></tr><tr><td></td><td>297</td><td>GroupService.fetchByGroupId</td></tr><tr><td><strong>GuestService</strong></td><td>103, 338, 344, 395</td><td>GroupService.findManageable</td></tr><tr><td></td><td>225, 344</td><td>GroupService.fetchByGroupId</td></tr><tr><td></td><td>437</td><td>GroupService.isManageable</td></tr><tr><td></td><td>98, 333, 356, 357, 437</td><td>Userinfo.getGroup(ISSUER/SITE)</td></tr><tr><td><strong>GuestApiService</strong></td><td>101 / 204</td><td>OrderService.findOrdersOfGuest / cancelOrder</td></tr><tr><td></td><td>152</td><td>GroupService.fetchByGroupId</td></tr><tr><td><strong>SeasonalContractService</strong></td><td>96</td><td>GroupService.findManageable</td></tr><tr><td><strong>SupplyControlUnitImpl</strong></td><td>110, 188, 194, 274, 386</td><td>ValidationService.validateFor</td></tr><tr><td></td><td>432</td><td>ConsumptionRecordWriteService.createConsumptionRecord</td></tr><tr><td><strong>SupplySessionManager</strong></td><td>5</td><td>ValidationService.ValidationResult (nested type)</td></tr><tr><td><strong>SupplyApiService</strong></td><td>87, 154</td><td>SiteScopeHelper.siteGroupIdOf</td></tr><tr><td><strong>DashboardApiService</strong></td><td>87, 111, 131</td><td>SiteScopeHelper.siteGroupIdOf</td></tr><tr><td><strong>MonitoringApiService</strong></td><td>229</td><td>SiteScopeHelper.siteGroupIdOf</td></tr><tr><td></td><td>233 / 234</td><td>GroupService.fetchByGroupId / findManageable</td></tr><tr><td><strong>MapApiService</strong></td><td>61</td><td>SiteScopeHelper.siteGroupIdOf</td></tr><tr><td></td><td>65 / 66</td><td>GroupService.fetchByGroupId / findManageableGroups</td></tr><tr><td><strong>PedestalMailService</strong></td><td>83, 115, 133, 215</td><td>NotificationService.fetchNotification</td></tr><tr><td><strong>UserinfoService</strong></td><td>98, 105, 112, 208</td><td>GroupService.determineMarketByGroupId / isManageable ×2 / checkIsManageable</td></tr><tr><td></td><td>204, 294–296</td><td>GroupService.getExtensionByMarket, then MarketExtension.findSelfServiceStaffGroup / findHouseCardsOnlySiteGroup</td></tr><tr><td></td><td>303, 339 / 306</td><td>AffiliateGroupService.findAffiliateSiteGroup / createAffiliateSiteGroup</td></tr><tr><td></td><td>384 / 388</td><td>GroupService.fetchParentLineIds / fetchByGroupId</td></tr><tr><td></td><td>425, 560</td><td>GroupService.findManageableGroups</td></tr><tr><td></td><td>93, 98, 205, 340, 421, 556</td><td>Userinfo.getGroup() / getGroup(type)</td></tr><tr><td><strong>UserinfoSummaryService</strong></td><td>39 / 45</td><td>Userinfo.getGroup(STAFF) / GroupService.findManageableGroups</td></tr><tr><td><strong>UserinfoMapper</strong></td><td>30, 48</td><td>Userinfo.getGroup() / getGroups()</td></tr><tr><td><strong>UserApiService</strong></td><td>103</td><td>Userinfo.getGroup()</td></tr><tr><td><strong>PrincipalResolver</strong></td><td>76</td><td>Userinfo.getGroups() (forces lazy load)</td></tr><tr><td><strong>AdministrationApiService</strong></td><td>170–171</td><td>Userinfo.getGroup()</td></tr><tr><td><strong>ConsumptionRecordApiService</strong></td><td>94 / 95 / 107 / 118</td><td>ConsumptionRecordWriteService.confirmRecord / rejectRecord / repriceRecord / requeueExport</td></tr><tr><td></td><td>147</td><td>GroupService.findManageable</td></tr><tr><td></td><td>141, 142, 151</td><td>Userinfo.getGroup(...)</td></tr><tr><td><strong>TariffApiService</strong></td><td>225 / 232</td><td>GroupService.fetchByGroupId / isManageable</td></tr><tr><td></td><td>254</td><td>TariffResolver.resolve</td></tr><tr><td><strong>PricingService</strong></td><td>57, 90</td><td>TariffResolver.resolve</td></tr><tr><td><strong>TariffApplicabilityService</strong></td><td>198</td><td>GroupService.determineMarketByGroupId</td></tr><tr><td><strong>PowerSectionService</strong></td><td>379 / 381</td><td>Userinfo.getGroup(SITE) / GroupService.isManageable</td></tr><tr><td><strong>QrPayProcessSupervisor</strong></td><td>214, 344 / 345</td><td>Userinfo.getGroup(SITE) / GroupService.isManageable</td></tr><tr><td><strong>ReportApiService</strong></td><td>90, 176 / 91</td><td>Userinfo.getGroup / GroupService.findManageable</td></tr><tr><td><strong>PedestalService</strong></td><td>153, 220, 242</td><td>GroupService.isManageable</td></tr><tr><td></td><td>170, 183, 196</td><td>Userinfo.getGroup(SITE)</td></tr><tr><td><strong>CommissioningService</strong></td><td>66, 104</td><td>Userinfo.getGroup(STAFF)</td></tr><tr><td></td><td>67, 103</td><td>GroupServiceHelper.collectSubtree</td></tr><tr><td><strong>AffiliatePedestalService</strong></td><td>127</td><td>GroupServiceHelper.collectSubtree</td></tr><tr><td></td><td>326</td><td>GroupServiceHelper.getSupplierGroupName</td></tr><tr><td></td><td>132, 261</td><td>SupplierMarkerService.isInSupplierStock</td></tr><tr><td></td><td>175, 219, 304</td><td>AffiliateGroupService.findAffiliateSiteGroup</td></tr><tr><td></td><td>360</td><td>AffiliateGroupService.switchAccessMode</td></tr><tr><td></td><td>280 / 307</td><td>GroupService.collectSubtreeIdsOfAll / determineMarketByGroupId</td></tr><tr><td><strong>SupplierPedestalImportService</strong></td><td>135</td><td>GroupServiceHelper.getSupplierGroupName</td></tr><tr><td></td><td>136</td><td>SupplierMarkerService.isInSupplierStock</td></tr><tr><td></td><td>252</td><td>GroupService.determineMarketByGroupId</td></tr><tr><td></td><td>256–257</td><td>GroupService.getExtensionByMarket, then MarketExtension.findHouseCardsOnlySiteGroup / findNetworkAccessSiteGroup</td></tr><tr><td><strong>CampingCardService</strong></td><td>238</td><td>GroupService.getExtensionByMarket, then MarketExtension.findWelcomeCardPoolIssuerGroup</td></tr><tr><td></td><td>264</td><td>ValidationService.ValidationResult (in its signature)</td></tr><tr><td></td><td>270</td><td>ValidationService.validateForNow</td></tr><tr><td><strong>CardApiService</strong></td><td>149</td><td>ValidationService.ValidationResult</td></tr><tr><td><strong>CardMapper</strong></td><td>46</td><td>ValidationService.ValidationResult</td></tr><tr><td><strong>Authorization</strong></td><td>71, 102</td><td>ValidationService.validateForNow</td></tr><tr><td></td><td>80, 107</td><td>HouseCardService.recordUse</td></tr><tr><td><strong>HouseCardApiService</strong></td><td>43 / 60 / 63 / 77 / 93 / 95</td><td>HouseCardService.getHouseCards / getHouseCard / saveHouseCard / deleteHouseCard / activateHouseCard / deactivateHouseCard</td></tr><tr><td><strong>LocalCardListService</strong></td><td>76, 127</td><td>LocalListAttributeService.getLocalListAttribute</td></tr><tr><td></td><td>144 / 207 / 213</td><td>HouseCardService.getHouseCardsForPedestal / getHouseCard / findPedestalsForHouseCard</td></tr><tr><td></td><td>151</td><td>GroupService.findIssuerGroupIdsAcceptedAt</td></tr><tr><td><strong>ErpExchangeService</strong></td><td>82 / 102 / 124 / 126</td><td>OrderService.findOrdersAwaitingErpAccount / markOrdersExported / enrichOrderWithErpNumbers / correctErpNumbers</td></tr><tr><td><strong>WelcomeCardAdoptionListener</strong></td><td>42</td><td>WelcomeCardAdoptionService.checkAndAdopt</td></tr><tr><td><strong>PedestalCommunicationLogListener</strong></td><td>69</td><td>CommunicationLogAttributeService.isPedestalLoggable</td></tr><tr><td><strong>DefaultTariffService</strong> (group/attribute, not in the island)</td><td>35 / 70</td><td>GroupService.fetchParentLineIds / determineMarketByGroupId</td></tr><tr><td></td><td>40</td><td>GroupAttributeHelper.findNearest</td></tr><tr><td></td><td>58</td><td>Group (in its signature)</td></tr></tbody></table>
+<p><strong>Classes that only hold <code>Group</code> as a type:</strong></p>
+<ul><li><strong>Group-package classes outside the island:</strong> GroupManager (builds and mutates <code>Group</code> and saves it through <code>GroupDao</code>), GroupMapper, GroupTreeFactory, IsLinkedToGroup, IssuerTenantService, ExportCampsiteName.computeName.</li><li><strong>JPA entities with a <code>Group</code> relation:</strong> Pedestal:69, Guest:58, Stay:46, SeasonalContract:70, Order:54, OrderItem:67, IssuerPartner:64/68, UserinfoSummary:30, GroupAttribute:34.</li></ul>
+<h5>2. Other kinds of client</h5>
+<p>Classes aren't the only interesting clients. I found eight other kinds:</p>
+<ol><li><strong>Interface and REST layer.</strong> <code>GroupWebService</code> calls <code>GroupApi</code>, which is implemented by <code>GroupApiService</code>. It exposes 9 endpoints under <code>/api/console/group/*</code> (<code>GroupWebService.java:25–92</code>). <code>HouseCardWebService</code> reaches <code>HouseCardService</code> the same way, through <code>HouseCardApi</code> and <code>HouseCardApiService</code>.</li><li><strong>Frontend (campsite-console, TypeScript).</strong>
+<ul><li><code>OrganisationPage.tsx:102–134</code> calls getGroupTree, findManageableGroups, getGroupAttributes, findAcceptanceAgreements, createGroup, add/removeAcceptanceAgreement, switchAccessMode and checkGroupValidity.</li><li><code>IssuerExchangePage.tsx:51–52</code> calls findManageableGroups.</li><li>The contract for these calls is in <code>api/schema.d.ts:1383–1511</code>.</li></ul></li><li><strong>Scheduler.</strong> <code>JobConfiguration.java:149–157</code> wires <code>GroupValidityControlJob</code> as a Quartz job. Its interval comes from the system property <code>GroupValidityControlJobIntervalInSeconds</code>.</li><li><strong>Events (indirect callers).</strong>
+<ul><li><code>Authorization:53,62</code> publishes <code>CheckWelcomeCardAdoptionEvent</code>. That ends up in <code>WelcomeCardAdoptionService.checkAndAdopt</code>.</li><li>The PedestalLink V1/V2/V3 handlers publish <code>BOOT_NOTIFICATION</code>, and <code>SupplyControlUnitImpl:612</code> publishes <code>SUPPLY_STOPPED</code>. Both end up in <code>CommunicationLogAttributeService.isPedestalLoggable</code>.</li><li>Callers' code doesn't show this dependency.</li></ul></li><li><strong>Spring Data dispatch to <code>GroupDaoImpl</code>.</strong> The only path to it is <code>GroupDao extends GroupDaoCustom</code>. Its custom methods are called only from inside the island (GroupService), so it has no production clients outside. GroupManager, AffiliatePedestalService and SupplierPedestalImportService do use <code>GroupDao</code>, but only the JPA or derived methods (<code>saveAndFlush</code>, <code>findById</code>, <code>findByName…</code>).</li><li><strong>SQL that copies the island's logic. This is the most important finding.</strong> Many statements in <code>sqls.xml</code> run their own recursive CTEs over <code>TBL_GROUP</code> and <code>GROUP_ASSOCIATEDGROUP</code>. They implement the same "subtree / manageable" and "acceptance agreement" rules as GroupService, bypassing the island entirely:
+<ul><li><code>PedestalDaoImpl</code>: findPedestalIdByCode…, findPedestalIdsForGuest…, pedestalsInSiteSubtree. The guest query copies the acceptance logic (<code>sqls.xml:144–171</code>).</li><li><code>OperationsViewDaoImpl</code>: supply sessions and incidents, dashboard counts, alert sources, socket utilization, map sockets, section loads.</li><li><code>ConsumptionRecordDaoImpl</code> and <code>ConsumptionReportDaoImpl</code>: 3 and 6 statements, each with a site tree and an issuer tree.</li><li><code>CampingCardDaoImpl</code>: findCardIdsForPartnerExport.</li><li><code>QrPayProcessDaoImpl</code>: findQrPayProcessOverviewPage.</li><li><code>TenantAttributeDaoImpl</code>: findNearestSiteTenantId and findNearestIssuerTenantId. These copy the parent-line walk plus "find nearest" (what <code>GroupAttributeHelper</code> does).</li><li>A comment at <code>sqls.xml:142</code> says the guest query applies "the same rule as findAcceptingGroupIds and GroupServiceHelper.getAcceptanceAgreements".</li></ul></li><li><strong>JPQL that navigates the <code>Group</code> association.</strong>
+<ul><li><code>@Query</code> statements in UserinfoDao, UserinfoSummaryDao, GuestDao, PedestalDao, SeasonalContractDao, StayDao, HouseCardDao, CampingCardDao, SocketDao and all the attribute DAOs filter on <code>x.group.id in (:groupIds)</code>.</li><li>The group id lists themselves usually come from <code>GroupService.findManageable</code>.</li></ul></li><li><strong>Database schema.</strong>
+<ul><li>The view <code>V4__v_group.sql</code> is a recursive view over <code>TBL_GROUP</code>.</li><li><code>V123__v_socket_status_report</code> and <code>V124__mv_socket_utilization</code> join <code>TBL_GROUP</code>.</li><li>Foreign keys to <code>TBL_GROUP</code> exist in V241 and the group_attribute, pedestal, guest, stay, order and issuer_partner migrations.</li><li>The demo seed scripts <code>campsite-server/.../db/demo/01,02,03,05-*.sql</code> write directly to <code>TBL_GROUP</code>, <code>GROUP_ASSOCIATEDGROUP</code> and <code>USERINFO_GROUP</code>.</li></ul></li></ol>
+<p><strong>Tests</strong> are a further kind of client: about 95 test classes in campsite-core, campsite-endpoints and campsite-server reference island classes. Examples are <code>GroupServiceTest</code>, <code>ConsoleFixture</code> and <code>DemoDataSeederIntegrationTest</code>, which calls <code>groupApi.getGroupAttributes</code> and <code>getGroupTree</code> at 133 and 193. I haven't listed them line by line.</p>
+<h5>Things worth noting about the boundary</h5>
+<ul><li><strong><code>DefaultTariffService</code>, <code>IssuerTenantService</code>, <code>GroupManager</code>, <code>GroupMapper</code>, <code>GroupTreeFactory</code>, <code>GroupDao</code> and <code>GroupDaoCustom</code></strong> are in the group package and used tightly with the island, but aren't in the list. They're probably missing from the island.</li><li><strong><code>IssuerCodeService</code>, <code>ExportCampsiteNameService</code>, and <code>GroupDaoImpl</code>'s custom methods</strong> have no production clients outside the island. <code>IssuerCodeService</code> is used only by its own test.</li><li><strong><code>Userinfo</code></strong> is used as the principal type almost everywhere, including <code>JobControlService</code> and every <code>*ApiService</code>. In the table I only listed calls to its group-scope methods (<code>getGroup</code>, <code>getGroup(type)</code>, <code>getGroups</code>). The same goes for <code>Group</code>: I listed the classes that hold or receive it, not every <code>group.getId()</code> call.</li></ul></article><footer class="stopka">Training materials: “Working with legacy systems using AI”.</footer></main><script>function ustawOs(os){document.querySelectorAll('.ramka.os').forEach(r=>{
+r.querySelectorAll('pre[data-os]').forEach(p=>p.hidden=p.dataset.os!==os);
+r.querySelectorAll('.system button').forEach(b=>b.classList.toggle('wl',b.dataset.os===os))});try{localStorage.setItem('os',os)}catch(e){}}
+document.querySelectorAll('.system button').forEach(b=>b.addEventListener('click',()=>ustawOs(b.dataset.os)));
+try{const o=localStorage.getItem('os')||(/Win/.test(navigator.platform)?'win':'');if(o)ustawOs(o)}catch(e){}
+function ustawDroge(k){document.querySelectorAll('.drogi').forEach(g=>{const s=[...g.querySelectorAll(':scope>section')];
+if(!s.some(x=>x.dataset.droga===k))return;s.forEach(x=>x.hidden=x.dataset.droga!==k);
+g.querySelectorAll('.wybor button').forEach(b=>b.classList.toggle('wl',b.dataset.droga===k))});try{localStorage.setItem('droga',k)}catch(e){}}
+document.querySelectorAll('.drogi .wybor button').forEach(b=>b.addEventListener('click',()=>ustawDroge(b.dataset.droga)));
+try{const d=localStorage.getItem('droga');if(d)ustawDroge(d)}catch(e){}
+document.querySelectorAll('.ramka>.kopiuj').forEach(b=>b.addEventListener('click',()=>{
+const t=b.parentElement.querySelector('pre:not([hidden]),blockquote');let x=t.innerText.trim();
+// zsh na macOS bez konfiguracji nie zna komentarzy w wklejonych komendach: z bloków bash wycinamy # …
+const k=t.querySelector('code');if(t.dataset.os==='unix'||(k&&/lang-(bash|sh|zsh|shell)/.test(k.className)))
+x=x.split('\n').filter(l=>!/^\s*#/.test(l)).map(l=>l.replace(/\s+#\s.*$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+navigator.clipboard.writeText(x).then(()=>{
+const s=b.textContent;b.textContent='✓ copied';setTimeout(()=>b.textContent=s,1500)})}))</script></body></html>

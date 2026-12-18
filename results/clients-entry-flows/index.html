@@ -1,0 +1,197 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clients of the island: entry-flows</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><style>
+:root{--tlo:#f4efe6;--tlo-2:#ece4d6;--tekst:#201a16;--mocny:#2b2420;--przygaszony:#6b5f54;--akcent:#b5632b;--akcent-jasny:#d07a3e;
+  --cyjan:#1f7a73;--ramka:#d8cdbb;--panel:#fbf8f2;--kod:#efe7da;--link:#b5632b;
+  --font-display:"Fraunces",Georgia,serif;--font-body:"IBM Plex Sans","Segoe UI",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --cien:0 1px 2px rgba(60,40,20,.05),0 10px 30px -12px rgba(60,40,20,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme=dark]{--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--tlo)}
+body{margin:0;min-height:100vh;background:var(--tlo);color:var(--tekst);font:17px/1.7 var(--font-body);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(180deg,transparent 40%,color-mix(in oklab,var(--cyjan) 6%,transparent))}
+.wrap{max-width:900px;margin:0 auto;padding-inline:20px}
+.hero{position:relative;overflow:hidden;padding-block:clamp(36px,6vw,72px) clamp(32px,5vw,56px);border-bottom:1px solid var(--ramka);
+  background:radial-gradient(120% 80% at 85% -10%,color-mix(in oklab,var(--akcent) 22%,transparent),transparent 60%),
+    radial-gradient(90% 70% at -10% 110%,color-mix(in oklab,var(--cyjan) 20%,transparent),transparent 55%),
+    linear-gradient(160deg,var(--tlo),var(--tlo-2))}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:linear-gradient(var(--ramka) 1px,transparent 1px),linear-gradient(90deg,var(--ramka) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent);mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent)}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);margin:0;letter-spacing:-.015em}
+.eyebrow{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--akcent);margin:0 0 14px}
+.metryczka{font-family:var(--font-mono);font-size:.82rem;color:var(--przygaszony);margin:16px 0 0}
+.metryczka strong{color:var(--akcent);font-weight:500}
+.intro{color:var(--przygaszony);font-size:clamp(1.05rem,2.2vw,1.22rem);max-width:62ch;margin:18px 0 0}
+main{padding-block:clamp(28px,5vw,56px) 96px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:560;line-height:1.15;margin:1.8em 0 .55em;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3.2vw,2rem)}
+h3{font-size:1.2rem}
+main>h2:first-child,article>h2:first-child{margin-top:0}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+a:hover{color:var(--akcent-jasny)}
+p{margin:.8em 0}
+strong{color:var(--mocny)}
+.film{display:inline-flex;align-items:center;gap:10px;margin:8px 0 20px;padding:12px 20px;border-radius:999px;background:var(--akcent);color:#fff;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.film:hover{color:#fff;filter:brightness(1.07)}
+ol.spis{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+ol.spis>li{background:var(--panel);border:1px solid var(--ramka);border-radius:16px;padding:22px 24px;box-shadow:var(--cien)}
+ol.spis>li>.modul-tyt{font-family:var(--font-display);font-size:1.35rem;font-weight:560;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+ol.spis>li>.modul-tyt small{font-family:var(--font-mono);color:var(--przygaszony);font-weight:400;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.zadania{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.zadania a{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--ramka);border-radius:12px;background:var(--tlo);color:var(--tekst);text-decoration:none;font-weight:500;transition:border-color .12s,transform .12s}
+.zadania a:hover{border-color:var(--akcent);color:var(--akcent);transform:translateX(2px)}
+.zadania a .nr{font-family:var(--font-display);color:var(--akcent);font-size:1.15rem;min-width:1.4em}
+nav.okruszki{font-size:.92rem;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:8px}
+nav.okruszki a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--przygaszony);padding:6px 14px;border:1px solid var(--ramka);border-radius:999px;background:color-mix(in oklab,var(--panel) 80%,transparent)}
+nav.okruszki a:hover{color:var(--akcent);border-color:var(--akcent)}
+.zadanie+.zadanie{border-top:1px solid var(--ramka);padding-top:8px;margin-top:48px}
+.zmiany{border:2px solid #c0392b;background:color-mix(in oklab,#c0392b 9%,var(--panel));border-radius:14px;padding:4px 22px 10px;margin:24px 0}
+.zmiany>h2,.zmiany>h3{color:#c0392b}
+.miro{display:inline-flex;align-items:center;gap:10px;margin:4px 0 12px;padding:9px 16px 9px 10px;border-radius:12px;background:#ffd02f;color:#050038;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.miro:hover{filter:brightness(1.05);text-decoration:none}.miro svg{flex:none}
+.wnioski{background:var(--panel);border:1px solid var(--ramka);border-left:4px solid var(--akcent);padding:8px 24px;border-radius:0 14px 14px 0;margin-top:28px;box-shadow:var(--cien)}
+.wnioski h2{margin-top:.6em;font-size:1.3rem}
+.notatki{margin-top:24px;border:1px dashed var(--ramka);border-radius:12px;padding:8px 18px;background:var(--panel)}
+.notatki summary{cursor:pointer;color:var(--przygaszony);font-weight:600}
+pre{background:var(--panel);border:1px solid var(--ramka);padding:16px 18px;border-radius:14px;overflow-x:auto;font-size:.86rem;line-height:1.65}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--kod);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0}
+blockquote{margin:18px 0;padding:6px 20px;border-left:4px solid var(--cyjan);background:var(--panel);border-radius:0 12px 12px 0;color:var(--przygaszony)}
+/* polecenie: kroki, prompty, komendy */
+.czat{position:relative;overflow:hidden;margin:0 0 24px;border:1px solid var(--ramka);border-radius:18px;box-shadow:var(--cien);
+  background:linear-gradient(180deg,color-mix(in oklab,var(--cyjan) 14%,var(--panel)),var(--panel) 70%)}
+.czat .scena{display:block;width:100%;height:96px}
+.czat .scena .niebo{fill:color-mix(in oklab,var(--cyjan) 18%,var(--panel))}
+.czat .scena .gory{fill:color-mix(in oklab,var(--cyjan) 34%,var(--panel))}
+.czat .scena .las{fill:color-mix(in oklab,var(--cyjan) 62%,var(--tekst))}
+.czat .scena .laka{fill:color-mix(in oklab,#6a9a3c 55%,var(--panel))}
+.czat .scena .namiot{fill:var(--akcent)}
+.czat .scena .slupek{fill:var(--mocny)}
+.czat .scena .iskra{fill:#f3c74a}
+.czat .tresc{padding:4px 20px 18px}
+.czat h3{margin:0 0 4px;font:600 1.2rem/1.3 var(--font-display);color:var(--mocny)}
+.czat p{margin:0 0 12px;color:var(--przygaszony)}
+.czat ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px}
+.czat li{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.35;color:var(--przygaszony)}
+.czat li img{width:38px;height:38px;border-radius:50%;flex:none}
+.czat li b{color:var(--mocny)}
+.czat nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.czat nav span{font-weight:600;color:var(--mocny);margin-right:4px}
+.czat a{padding:6px 14px;border-radius:999px;border:1px solid var(--cyjan);color:var(--cyjan);background:var(--panel);text-decoration:none;font-weight:600}
+.czat a:hover{background:var(--cyjan);color:var(--panel)}
+.czat.asystent{background:linear-gradient(180deg,color-mix(in oklab,var(--akcent) 12%,var(--panel)),var(--panel) 70%)}
+.czat.asystent .tresc{padding-top:16px}
+article.zadanie>ol{list-style:none;counter-reset:krok;padding:0;margin:18px 0;display:grid;gap:16px}
+article.zadanie>ol>li{counter-increment:krok;position:relative;background:var(--panel);border:1px solid var(--ramka);border-radius:16px;
+  padding:18px 22px 16px 64px;box-shadow:var(--cien)}
+article.zadanie>ol>li::before{content:counter(krok);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:var(--akcent);color:#fff;font:600 .95rem/1 var(--font-display)}
+.ramka{position:relative;margin:14px 0}
+.ramka>.etykieta{position:absolute;left:14px;top:-10px;font:600 .68rem/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;background:var(--tlo);border:1px solid var(--ramka);color:var(--przygaszony)}
+.ramka>.kopiuj{position:absolute;right:10px;top:10px;font:500 .74rem/1 var(--font-mono);padding:6px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--ramka);background:var(--tlo);color:var(--przygaszony)}
+.ramka>.kopiuj:hover{color:var(--akcent);border-color:var(--akcent)}
+.ramka.prompt>blockquote{margin:0;padding:46px 20px 14px;border:1px solid color-mix(in oklab,var(--cyjan) 45%,var(--ramka));border-left:4px solid var(--cyjan);
+  border-radius:14px;background:color-mix(in oklab,var(--cyjan) 7%,var(--panel));color:var(--tekst);font-size:.97rem;line-height:1.65}
+.ramka.prompt>blockquote p{margin:.3em 0}
+.ramka.prompt>.etykieta{color:var(--cyjan);border-color:color-mix(in oklab,var(--cyjan) 45%,var(--ramka))}
+.ramka.kod>pre{margin:0;padding-top:50px}
+.ramka .system{position:absolute;right:92px;top:10px;display:flex;gap:4px}
+.ramka .system button{font:500 .72rem/1 var(--font-mono);padding:6px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--tlo);color:var(--przygaszony)}
+.ramka .system button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:18px 0;background:var(--panel);border:1px solid var(--ramka);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--ramka)}
+th{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--przygaszony);background:var(--kod)}
+tr:last-child td{border-bottom:0}
+td code{color:var(--akcent)}
+img{max-width:100%;border-radius:10px}
+figure.video{margin:24px 0;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--ramka);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);background:#000}
+figure.video video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+figure.video figcaption{position:absolute;left:14px;top:12px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:#f4efe6;background:rgba(20,16,12,.6);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none}
+hr{border:none;border-top:1px solid var(--ramka);margin:32px 0}
+footer.stopka{border-top:1px solid var(--ramka);padding-block:36px;color:var(--przygaszony);font-size:.85rem}
+.drogi{margin:14px 0}
+.drogi .wybor{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.drogi .wybor button{font:600 .9rem/1 var(--font-body);padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--panel);color:var(--przygaszony)}
+.drogi .wybor button:hover{border-color:var(--akcent);color:var(--akcent)}
+.drogi .wybor button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+.drogi>section>h3:first-child{margin-top:.9em}
+@media print{
+  .drogi .wybor{display:none}
+  .drogi>section[hidden]{display:block}
+  body{background:#fff;color:#000;font-size:11pt}
+  .hero{background:none;border:none;padding:0}
+  .hero::before{display:none}
+  .wrap{max-width:none;padding:0}
+  main{padding:0}
+  a{color:#000;text-decoration:underline}
+  .film,nav.okruszki a{color:#000;background:none;border:none;padding:0}
+  ol.spis>li,.zadania a,.notatki,.wnioski,pre,table{box-shadow:none;border:1px solid #ccc;background:none}
+  figure.video{border:1px solid #ccc;box-shadow:none;background:none}
+  figure.video video{display:none}
+  figure.video figcaption{position:static;color:#000;background:none;padding:8px 12px}
+  .zadanie+.zadanie{page-break-before:always;border:none}
+  nav,footer.stopka{display:none}
+  pre,table,blockquote{page-break-inside:avoid}
+}
+</style></head><body><header class="hero"><div class="wrap"><nav class="okruszki"><a href="../../">🧭 Training home</a></nav><p class="eyebrow">🧪 Result</p><h1>Clients of the island: entry-flows</h1><p class="intro">CodeGraph plus the project&#x27;s rules: entries, paths, what rules add.</p></div></header><main class="wrap"><article class="zadanie"><h2>Setup</h2>
+<ul><li>A fresh clone of <code>campsite-power-nrd</code>. The skill's <code>detect.py --apply</code> created the CodeGraph index.</li><li>The <code>entry-flows</code> skill scripts (Python with <code>networkx</code>): <code>detect</code>, <code>build_graph</code>, <code>flows</code>, <code>verify</code>, <code>completeness</code>, <code>export</code>, <code>verify_overlay</code>. After them, the <code>island-call-graph</code> script runs on the overlay (<code>--from-entry-flows</code>) and writes the client list in the same format as the CodeGraph run.</li><li>Targets: the 25 island files. <code>Group</code> also gets <code>GroupDao</code> and <code>GroupDaoCustom</code>. The tables come from the ORM mapping: <code>TBL_GROUP</code> and <code>GROUP_ASSOCIATEDGROUP</code> from <code>Group</code>, and the <code>USERINFO*</code> tables from <code>Userinfo</code>, which is in the island.</li><li>Project rule <strong>P-CS-1</strong>: <code>X extends AbstractWebService&lt;B, F&gt;</code> + <code>getBean().m()</code> → <code>B.m()</code>.</li><li>Three variants on the same index: without the project rule, with the shared rule, and with the shared rule plus a local fix kept in the run's workspace (see below).</li><li>Time: <strong>about 11 s</strong> per variant. Indexing took 6 s, the scripts 5 s, and <code>island-call-graph</code> 0.1 s.</li><li>Not run: the independent reviewer agent of step 5. <code>verify_overlay</code> found 0 failures and left 418 items for review: hierarchy edges and low-confidence SQL hits. Witness paths were checked in the source: 0 bad steps out of 480. A sample of 109 edges was also checked, all correct.</li></ul>
+<h2>Command</h2>
+<div class="ramka kod"><span class="etykieta">⌨️ Terminal</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-bash">python scripts/detect.py &lt;repo&gt; --workdir &lt;wd&gt; --apply
+python scripts/build_graph.py &lt;wd&gt;/config.json
+python scripts/flows.py &lt;wd&gt;/config.json
+python scripts/verify.py &lt;wd&gt;/config.json --sample 100
+python scripts/completeness.py &lt;wd&gt;/config.json
+python scripts/export.py &lt;wd&gt;/config.json
+python scripts/verify_overlay.py &lt;wd&gt;/config.json --review-sample 30
+node &lt;island-call-graph&gt;/scripts/island-call-graph.mjs group-island-current-model.json --repo &lt;repo&gt; \
+     --out &lt;wd&gt;/cg-out --from-entry-flows &lt;wd&gt;/overlay.json</code></pre></div>
+<p>Config: <code>&quot;project_rules&quot;: [&quot;projects/campsite.py&quot;]</code>. In the third variant, it points to the local copy of the rule.</p>
+<h2>Result</h2>
+<h3>Numbers</h3>
+<table><thead><tr><th></th><th>no project rule</th><th>shared rule P-CS-1</th><th>P-CS-1 + local fix</th></tr></thead><tbody><tr><td>Entry points in the system</td><td>184 (169 HTTP, 14 Quartz, 1 main)</td><td>184</td><td>184</td></tr><tr><td><strong>Entries that reach the island</strong></td><td><strong>7</strong> (2 HTTP, 5 jobs)</td><td><strong>135</strong> (130 HTTP, 5 jobs)</td><td><strong>157</strong> (152 HTTP, 5 jobs)</td></tr><tr><td><code>getBean()</code> edges added in the repo</td><td>0</td><td>134</td><td>163</td></tr><tr><td>Client classes outside the island</td><td>62</td><td>63</td><td>63</td></tr><tr><td>Caller methods outside the island</td><td>210</td><td>219</td><td>219</td></tr><tr><td>Calls into the island (with island → island)</td><td>752</td><td>761</td><td>761</td></tr><tr><td>Calls added by rules among them</td><td>81</td><td>90</td><td>90</td></tr></tbody></table>
+<p>The 5 jobs are <code>GroupValidityControlJob</code>, <code>CloseSessionsOnCheckoutJob</code>, <code>ErpAccountImportJob</code>, <code>ErpAccountExportJob</code> and <code>IssuerExchangeJob</code>. Without the project rule, the only HTTP entries left are 2 methods of <code>DemoPedestalSimulator</code>. Every console endpoint reaches business code through <code>getBean()</code>.</p>
+<p>HTTP entries per web service that reach the island (shared rule): <code>TariffWebService</code> 13, <code>CardWebService</code> 9, <code>GroupWebService</code> 9, <code>GuestWebService</code> 9, <code>CommissioningWebService</code> 8, <code>IssuerWebService</code> 8, <code>AdministrationWebService</code> 7, <code>MonitoringWebService</code> 7, <code>PedestalWebService</code> 7, <code>UserWebService</code> 7, and 13 more (12 web services and <code>DemoPedestalSimulator</code>).</p>
+<h3>The getBean() path</h3>
+<p>The rule links the endpoint to the bean, and the interface hop is glued on top. In the island list, this shows up as 9 calls marked <code>projekt-getBean+cg-interface-impl</code>:</p>
+<div class="ramka kod"><span class="etykieta">🧩 text</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-text">GroupWebService.findManageableGroups:28  → GroupApiService.findManageableGroups
+GroupWebService.getGroupTree:34          → GroupApiService.getGroupTree
+GroupWebService.createGroup:40           → GroupApiService.createGroup
+GroupWebService.findAcceptanceAgreements:49, addAcceptanceAgreement:57, removeAcceptanceAgreement:65
+GroupWebService.switchAccessMode:74, checkGroupValidity:84, getGroupAttributes:90</code></pre></div>
+<p>Without the rule, the client <code>GroupWebService</code> disappears and 128 HTTP entries stop reaching the island.</p>
+<h3>Edges the rules added</h3>
+<p>Across the whole repo: 283 interface → implementation, 241 chained calls, 185 inherited Spring Data methods, 134 <code>getBean()</code>, 72 overloads, 49 dispatches to overrides, and 20 method references. The rules also removed 47 index edges with the wrong receiver type, for example <code>Pedestal → Group.getId</code>.</p>
+<p>Into the island, 90 of the 761 calls come from rules: 54 chained calls, 19 overloads, 9 <code>getBean()</code> + interface, 7 interface → implementation, and 1 method reference.</p>
+<h3>Local fix to the project rule</h3>
+<p>The shared rule missed the pedestal link endpoints <code>PedestalLinkV1/V2/V3WebService</code>, which hold 29 <code>getBean()</code> calls. The rule reads the class header that <code>cg_lib</code> collects. That header ends at the first <code>{</code>, and here the first <code>{</code> is inside the annotation above the class: <code>@RequestMapping(WebServicePaths.PEDESTAL_LINK_V2 + &quot;/{pedestalCode}&quot;)</code>. As a result, <code>extends AbstractWebService&lt;PedestalLinkServiceV2, …&gt;</code> is never read.</p>
+<p>The local copy of the rule (<code>rules/campsite_ws.py</code> in the run's workspace) reads the class declaration line instead. That adds 22 entries: the pedestal device protocol (<code>authorize</code>, <code>socketStatus</code>, <code>supplyStarted</code>, <code>supplyStopped</code>, …), which reaches <code>ValidationService</code>, <code>HouseCardService</code> and <code>Group</code>. The shared skill was not changed. A better fix is in <code>cg_lib</code>: skip <code>{</code> inside annotations when building the header.</p>
+<h3>What it adds over CodeGraph</h3>
+<ul><li><strong>9 more client classes:</strong> <code>GroupWebService</code> (via <code>getBean()</code>) and the 8 chained-call clients (<code>PedestalMapper</code>, <code>GuestMapper</code>, <code>MonitoringMapper</code>, <code>SupplySessionMapper</code>, <code>HouseCardMapper</code>, <code>PedestalLinkServiceV1/V2</code>, <code>PedestalLinkV3Handler</code>).</li><li><strong>Entry points:</strong> which endpoint or job reaches which island method, with a witness path and <code>file:line</code> for every step.</li><li><strong>No interface "clients":</strong> <code>GroupApi</code>, <code>GroupDaoCustom</code> and <code>IsLinkedToGroup</code> are replaced by their callers.</li><li><strong>Tables and scripts:</strong> 52 database scripts touch the target tables. They include the migrations, the views <code>V_GROUP</code>, the socket status report and socket utilization, and the demo seed scripts. 95 lines of <code>sqls.xml</code> (27 statements) are on <code>TBL_GROUP</code> and <code>GROUP_ASSOCIATEDGROUP</code>.</li></ul>
+<h3>What it still misses</h3>
+<ul><li><strong>It does not say which DAO runs each <code>sqls.xml</code> statement.</strong> The statements are listed, but the DAOs pick them with <code>@Value(&quot;#{sqls[&#x27;findSubtreeGroupIds&#x27;]}&quot;)</code>, and no rule reads that. So <code>OperationsViewDaoImpl</code>, <code>PedestalDaoImpl</code>, <code>TenantAttributeDaoImpl</code> and four more DAOs are not clients in the result. That calls for a rule.</li><li><strong>Its SQL hits on Java methods are noise for this question:</strong> 43 hits, all on <code>USERINFO</code>, most of them low confidence (a constant named <code>email</code>).</li><li><strong>Out of scope:</strong> the frontend, events delivered to listeners, and tests.</li><li><strong>116 target methods have no path from any entry.</strong> <code>unreach.json</code> was not classified for this run.</li></ul>
+<p><strong>Update:</strong> this fix went into the published skill the same day. The rule now reads the class declaration line, so the pedestal-link endpoints are linked out of the box.</p></article><footer class="stopka">Training materials: “Working with legacy systems using AI”.</footer></main><script>function ustawOs(os){document.querySelectorAll('.ramka.os').forEach(r=>{
+r.querySelectorAll('pre[data-os]').forEach(p=>p.hidden=p.dataset.os!==os);
+r.querySelectorAll('.system button').forEach(b=>b.classList.toggle('wl',b.dataset.os===os))});try{localStorage.setItem('os',os)}catch(e){}}
+document.querySelectorAll('.system button').forEach(b=>b.addEventListener('click',()=>ustawOs(b.dataset.os)));
+try{const o=localStorage.getItem('os')||(/Win/.test(navigator.platform)?'win':'');if(o)ustawOs(o)}catch(e){}
+function ustawDroge(k){document.querySelectorAll('.drogi').forEach(g=>{const s=[...g.querySelectorAll(':scope>section')];
+if(!s.some(x=>x.dataset.droga===k))return;s.forEach(x=>x.hidden=x.dataset.droga!==k);
+g.querySelectorAll('.wybor button').forEach(b=>b.classList.toggle('wl',b.dataset.droga===k))});try{localStorage.setItem('droga',k)}catch(e){}}
+document.querySelectorAll('.drogi .wybor button').forEach(b=>b.addEventListener('click',()=>ustawDroge(b.dataset.droga)));
+try{const d=localStorage.getItem('droga');if(d)ustawDroge(d)}catch(e){}
+document.querySelectorAll('.ramka>.kopiuj').forEach(b=>b.addEventListener('click',()=>{
+const t=b.parentElement.querySelector('pre:not([hidden]),blockquote');let x=t.innerText.trim();
+// zsh na macOS bez konfiguracji nie zna komentarzy w wklejonych komendach: z bloków bash wycinamy # …
+const k=t.querySelector('code');if(t.dataset.os==='unix'||(k&&/lang-(bash|sh|zsh|shell)/.test(k.className)))
+x=x.split('\n').filter(l=>!/^\s*#/.test(l)).map(l=>l.replace(/\s+#\s.*$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+navigator.clipboard.writeText(x).then(()=>{
+const s=b.textContent;b.textContent='✓ copied';setTimeout(()=>b.textContent=s,1500)})}))</script></body></html>

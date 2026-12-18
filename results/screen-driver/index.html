@@ -1,0 +1,843 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second driver: the same scenarios through the console screen</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><style>
+:root{--tlo:#f4efe6;--tlo-2:#ece4d6;--tekst:#201a16;--mocny:#2b2420;--przygaszony:#6b5f54;--akcent:#b5632b;--akcent-jasny:#d07a3e;
+  --cyjan:#1f7a73;--ramka:#d8cdbb;--panel:#fbf8f2;--kod:#efe7da;--link:#b5632b;
+  --font-display:"Fraunces",Georgia,serif;--font-body:"IBM Plex Sans","Segoe UI",sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --cien:0 1px 2px rgba(60,40,20,.05),0 10px 30px -12px rgba(60,40,20,.18);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme=dark]{--tlo:#15110e;--tlo-2:#1d1712;--tekst:#f1e9dd;--mocny:#fbf5ea;--przygaszony:#ab9d8c;
+  --akcent:#e08a4c;--akcent-jasny:#f0a568;--cyjan:#5bc3b9;--ramka:#352b22;--panel:#1f1812;--kod:#241c15;--link:#f0a568;
+  --cien:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--tlo)}
+body{margin:0;min-height:100vh;background:var(--tlo);color:var(--tekst);font:17px/1.7 var(--font-body);-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(180deg,transparent 40%,color-mix(in oklab,var(--cyjan) 6%,transparent))}
+.wrap{max-width:900px;margin:0 auto;padding-inline:20px}
+.hero{position:relative;overflow:hidden;padding-block:clamp(36px,6vw,72px) clamp(32px,5vw,56px);border-bottom:1px solid var(--ramka);
+  background:radial-gradient(120% 80% at 85% -10%,color-mix(in oklab,var(--akcent) 22%,transparent),transparent 60%),
+    radial-gradient(90% 70% at -10% 110%,color-mix(in oklab,var(--cyjan) 20%,transparent),transparent 55%),
+    linear-gradient(160deg,var(--tlo),var(--tlo-2))}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background-image:linear-gradient(var(--ramka) 1px,transparent 1px),linear-gradient(90deg,var(--ramka) 1px,transparent 1px);
+  background-size:44px 44px;-webkit-mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent);mask-image:radial-gradient(70% 70% at 60% 20%,#000,transparent)}
+.hero .wrap{position:relative}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);margin:0;letter-spacing:-.015em}
+.eyebrow{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--akcent);margin:0 0 14px}
+.metryczka{font-family:var(--font-mono);font-size:.82rem;color:var(--przygaszony);margin:16px 0 0}
+.metryczka strong{color:var(--akcent);font-weight:500}
+.intro{color:var(--przygaszony);font-size:clamp(1.05rem,2.2vw,1.22rem);max-width:62ch;margin:18px 0 0}
+main{padding-block:clamp(28px,5vw,56px) 96px}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:560;line-height:1.15;margin:1.8em 0 .55em;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,3.2vw,2rem)}
+h3{font-size:1.2rem}
+main>h2:first-child,article>h2:first-child{margin-top:0}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:2px}
+a:hover{color:var(--akcent-jasny)}
+p{margin:.8em 0}
+strong{color:var(--mocny)}
+.film{display:inline-flex;align-items:center;gap:10px;margin:8px 0 20px;padding:12px 20px;border-radius:999px;background:var(--akcent);color:#fff;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.film:hover{color:#fff;filter:brightness(1.07)}
+ol.spis{list-style:none;padding:0;margin:0;display:grid;gap:18px}
+ol.spis>li{background:var(--panel);border:1px solid var(--ramka);border-radius:16px;padding:22px 24px;box-shadow:var(--cien)}
+ol.spis>li>.modul-tyt{font-family:var(--font-display);font-size:1.35rem;font-weight:560;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+ol.spis>li>.modul-tyt small{font-family:var(--font-mono);color:var(--przygaszony);font-weight:400;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.zadania{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.zadania a{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--ramka);border-radius:12px;background:var(--tlo);color:var(--tekst);text-decoration:none;font-weight:500;transition:border-color .12s,transform .12s}
+.zadania a:hover{border-color:var(--akcent);color:var(--akcent);transform:translateX(2px)}
+.zadania a .nr{font-family:var(--font-display);color:var(--akcent);font-size:1.15rem;min-width:1.4em}
+nav.okruszki{font-size:.92rem;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:8px}
+nav.okruszki a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--przygaszony);padding:6px 14px;border:1px solid var(--ramka);border-radius:999px;background:color-mix(in oklab,var(--panel) 80%,transparent)}
+nav.okruszki a:hover{color:var(--akcent);border-color:var(--akcent)}
+.zadanie+.zadanie{border-top:1px solid var(--ramka);padding-top:8px;margin-top:48px}
+.zmiany{border:2px solid #c0392b;background:color-mix(in oklab,#c0392b 9%,var(--panel));border-radius:14px;padding:4px 22px 10px;margin:24px 0}
+.zmiany>h2,.zmiany>h3{color:#c0392b}
+.miro{display:inline-flex;align-items:center;gap:10px;margin:4px 0 12px;padding:9px 16px 9px 10px;border-radius:12px;background:#ffd02f;color:#050038;font-weight:600;text-decoration:none;box-shadow:var(--cien)}
+.miro:hover{filter:brightness(1.05);text-decoration:none}.miro svg{flex:none}
+.wnioski{background:var(--panel);border:1px solid var(--ramka);border-left:4px solid var(--akcent);padding:8px 24px;border-radius:0 14px 14px 0;margin-top:28px;box-shadow:var(--cien)}
+.wnioski h2{margin-top:.6em;font-size:1.3rem}
+.notatki{margin-top:24px;border:1px dashed var(--ramka);border-radius:12px;padding:8px 18px;background:var(--panel)}
+.notatki summary{cursor:pointer;color:var(--przygaszony);font-weight:600}
+pre{background:var(--panel);border:1px solid var(--ramka);padding:16px 18px;border-radius:14px;overflow-x:auto;font-size:.86rem;line-height:1.65}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--kod);padding:2px 6px;border-radius:5px}
+pre code{background:none;padding:0}
+blockquote{margin:18px 0;padding:6px 20px;border-left:4px solid var(--cyjan);background:var(--panel);border-radius:0 12px 12px 0;color:var(--przygaszony)}
+/* polecenie: kroki, prompty, komendy */
+.czat{position:relative;overflow:hidden;margin:0 0 24px;border:1px solid var(--ramka);border-radius:18px;box-shadow:var(--cien);
+  background:linear-gradient(180deg,color-mix(in oklab,var(--cyjan) 14%,var(--panel)),var(--panel) 70%)}
+.czat .scena{display:block;width:100%;height:96px}
+.czat .scena .niebo{fill:color-mix(in oklab,var(--cyjan) 18%,var(--panel))}
+.czat .scena .gory{fill:color-mix(in oklab,var(--cyjan) 34%,var(--panel))}
+.czat .scena .las{fill:color-mix(in oklab,var(--cyjan) 62%,var(--tekst))}
+.czat .scena .laka{fill:color-mix(in oklab,#6a9a3c 55%,var(--panel))}
+.czat .scena .namiot{fill:var(--akcent)}
+.czat .scena .slupek{fill:var(--mocny)}
+.czat .scena .iskra{fill:#f3c74a}
+.czat .tresc{padding:4px 20px 18px}
+.czat h3{margin:0 0 4px;font:600 1.2rem/1.3 var(--font-display);color:var(--mocny)}
+.czat p{margin:0 0 12px;color:var(--przygaszony)}
+.czat ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px}
+.czat li{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.35;color:var(--przygaszony)}
+.czat li img{width:38px;height:38px;border-radius:50%;flex:none}
+.czat li b{color:var(--mocny)}
+.czat nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.czat nav span{font-weight:600;color:var(--mocny);margin-right:4px}
+.czat a{padding:6px 14px;border-radius:999px;border:1px solid var(--cyjan);color:var(--cyjan);background:var(--panel);text-decoration:none;font-weight:600}
+.czat a:hover{background:var(--cyjan);color:var(--panel)}
+.czat.asystent{background:linear-gradient(180deg,color-mix(in oklab,var(--akcent) 12%,var(--panel)),var(--panel) 70%)}
+.czat.asystent .tresc{padding-top:16px}
+article.zadanie>ol{list-style:none;counter-reset:krok;padding:0;margin:18px 0;display:grid;gap:16px}
+article.zadanie>ol>li{counter-increment:krok;position:relative;background:var(--panel);border:1px solid var(--ramka);border-radius:16px;
+  padding:18px 22px 16px 64px;box-shadow:var(--cien)}
+article.zadanie>ol>li::before{content:counter(krok);position:absolute;left:18px;top:16px;width:32px;height:32px;border-radius:50%;
+  display:grid;place-items:center;background:var(--akcent);color:#fff;font:600 .95rem/1 var(--font-display)}
+.ramka{position:relative;margin:14px 0}
+.ramka>.etykieta{position:absolute;left:14px;top:-10px;font:600 .68rem/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 8px;border-radius:999px;background:var(--tlo);border:1px solid var(--ramka);color:var(--przygaszony)}
+.ramka>.kopiuj{position:absolute;right:10px;top:10px;font:500 .74rem/1 var(--font-mono);padding:6px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--ramka);background:var(--tlo);color:var(--przygaszony)}
+.ramka>.kopiuj:hover{color:var(--akcent);border-color:var(--akcent)}
+.ramka.prompt>blockquote{margin:0;padding:46px 20px 14px;border:1px solid color-mix(in oklab,var(--cyjan) 45%,var(--ramka));border-left:4px solid var(--cyjan);
+  border-radius:14px;background:color-mix(in oklab,var(--cyjan) 7%,var(--panel));color:var(--tekst);font-size:.97rem;line-height:1.65}
+.ramka.prompt>blockquote p{margin:.3em 0}
+.ramka.prompt>.etykieta{color:var(--cyjan);border-color:color-mix(in oklab,var(--cyjan) 45%,var(--ramka))}
+.ramka.kod>pre{margin:0;padding-top:50px}
+.ramka .system{position:absolute;right:92px;top:10px;display:flex;gap:4px}
+.ramka .system button{font:500 .72rem/1 var(--font-mono);padding:6px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--tlo);color:var(--przygaszony)}
+.ramka .system button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:18px 0;background:var(--panel);border:1px solid var(--ramka);border-radius:14px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--ramka)}
+th{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--przygaszony);background:var(--kod)}
+tr:last-child td{border-bottom:0}
+td code{color:var(--akcent)}
+img{max-width:100%;border-radius:10px}
+figure.video{margin:24px 0;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--ramka);box-shadow:0 30px 80px -40px rgba(0,0,0,.6);background:#000}
+figure.video video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+figure.video figcaption{position:absolute;left:14px;top:12px;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;color:#f4efe6;background:rgba(20,16,12,.6);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none}
+hr{border:none;border-top:1px solid var(--ramka);margin:32px 0}
+footer.stopka{border-top:1px solid var(--ramka);padding-block:36px;color:var(--przygaszony);font-size:.85rem}
+.drogi{margin:14px 0}
+.drogi .wybor{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+.drogi .wybor button{font:600 .9rem/1 var(--font-body);padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--ramka);
+  background:var(--panel);color:var(--przygaszony)}
+.drogi .wybor button:hover{border-color:var(--akcent);color:var(--akcent)}
+.drogi .wybor button.wl{background:var(--akcent);border-color:var(--akcent);color:#fff}
+.drogi>section>h3:first-child{margin-top:.9em}
+@media print{
+  .drogi .wybor{display:none}
+  .drogi>section[hidden]{display:block}
+  body{background:#fff;color:#000;font-size:11pt}
+  .hero{background:none;border:none;padding:0}
+  .hero::before{display:none}
+  .wrap{max-width:none;padding:0}
+  main{padding:0}
+  a{color:#000;text-decoration:underline}
+  .film,nav.okruszki a{color:#000;background:none;border:none;padding:0}
+  ol.spis>li,.zadania a,.notatki,.wnioski,pre,table{box-shadow:none;border:1px solid #ccc;background:none}
+  figure.video{border:1px solid #ccc;box-shadow:none;background:none}
+  figure.video video{display:none}
+  figure.video figcaption{position:static;color:#000;background:none;padding:8px 12px}
+  .zadanie+.zadanie{page-break-before:always;border:none}
+  nav,footer.stopka{display:none}
+  pre,table,blockquote{page-break-inside:avoid}
+}
+</style></head><body><header class="hero"><div class="wrap"><nav class="okruszki"><a href="../../">🧭 Training home</a></nav><p class="eyebrow">🧪 Result</p><h1>Second driver: the same scenarios through the console screen</h1><p class="intro">The code of one agent run: the dependency, the switch and the driver.</p></div></header><main class="wrap"><article class="zadanie"><p>One agent run, 16.12.2026: a second driver for the port <code>CampsitePricing</code> that clicks in the operations console in a browser (Playwright for Java). The scenarios, the DSL and the port were not changed.</p>
+<h2>The dependency</h2>
+<div class="ramka kod"><span class="etykieta">🧩 xml</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-xml">        &lt;!-- e2e driver of the characterization scenarios (-Ddriver=e2e); 1.64.0 uses the Chromium build 1248 --&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;com.microsoft.playwright&lt;/groupId&gt;
+            &lt;artifactId&gt;playwright&lt;/artifactId&gt;
+            &lt;version&gt;1.64.0&lt;/version&gt;
+            &lt;scope&gt;test&lt;/scope&gt;
+        &lt;/dependency&gt;</code></pre></div>
+<h2>The switch: the one place that chooses the driver</h2>
+<div class="ramka kod"><span class="etykieta">🧩 diff</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-diff">--- a/campsite-endpoints/src/test/java/io/pillopl/webservice/console/characterization/campsitedefault/legacy/OldSystemTest.java
++++ b/campsite-endpoints/src/test/java/io/pillopl/webservice/console/characterization/campsitedefault/legacy/OldSystemTest.java
+@@ -4,11 +4,16 @@ import io.pillopl.group.GroupManager;
+ import io.pillopl.infrastructure.InfrastructureFixture;
+ import io.pillopl.webservice.console.WebServiceIntegrationTest;
+ import io.pillopl.webservice.console.characterization.campsitedefault.CampsitePricing;
++import io.pillopl.webservice.console.characterization.campsitedefault.e2e.ConsoleCampsitePricing;
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.TestInfo;
+ import org.springframework.beans.factory.annotation.Autowired;
+ 
+ /**
+  * The one place that chooses which system the campsite pricing scenarios run against: the old console, through
+- * its HTTP endpoints, inside the rolled-back test transaction.
++ * its HTTP endpoints, inside the rolled-back test transaction (default, -Ddriver=legacy), or the running system
++ * through the operations console in a browser (-Ddriver=e2e).
+  */
+ public abstract class OldSystemTest extends WebServiceIntegrationTest {
+ 
+@@ -18,7 +23,25 @@ public abstract class OldSystemTest extends WebServiceIntegrationTest {
+     @Autowired
+     InfrastructureFixture infrastructure;
+ 
++    private String testName;
++    private ConsoleCampsitePricing browser;
++
++    @BeforeEach
++    void nameTheRun(TestInfo test) {
++        testName = test.getTestMethod().map(method -&gt; method.getName()).orElse(test.getDisplayName());
++    }
++
+     protected CampsitePricing system() {
++        if (&quot;e2e&quot;.equals(System.getProperty(&quot;driver&quot;, &quot;legacy&quot;))) {
++            return browser = ConsoleCampsitePricing.start(testName);
++        }
+         return new LegacyCampsitePricing(mockMvc, objectMapper, console, groupManager, infrastructure);
+     }
++
++    @AfterEach
++    void closeTheBrowser() {
++        if (browser != null) {
++            browser.close();
++        }
++    }
+ }</code></pre></div>
+<p>Run it:</p>
+<div class="ramka kod"><span class="etykieta">⌨️ Terminal</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-bash">mvn -B -pl campsite-endpoints -am package -Dsurefire.failIfNoSpecifiedTests=false -Dtest=CampsiteDefaultTariffScenarioTest                              # backend driver (default)
+mvn -B -pl campsite-endpoints -am package -Dsurefire.failIfNoSpecifiedTests=false -Dtest=CampsiteDefaultTariffScenarioTest -Ddriver=e2e                 # screen driver, needs the running system
+mvn -B -pl campsite-endpoints -am package -Dsurefire.failIfNoSpecifiedTests=false -Dtest=CampsiteDefaultTariffScenarioTest -Ddriver=e2e -De2e.standIn=admin</code></pre></div>
+<h2>The driver</h2>
+<p><code>campsitedefault/e2e/ConsoleCampsitePricing.java</code></p>
+<div class="ramka kod"><span class="etykieta">🧩 java</span><button type="button" class="kopiuj">⧉ copy</button><pre><code class="lang-java">package io.pillopl.webservice.console.characterization.campsitedefault.e2e;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.microsoft.playwright.APIRequest;
+import com.microsoft.playwright.APIRequestContext;
+import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Response;
+import com.microsoft.playwright.Tracing;
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.LoadState;
+import com.microsoft.playwright.options.RequestOptions;
+import io.pillopl.webservice.console.characterization.campsitedefault.CampsitePricing;
+import io.pillopl.webservice.console.characterization.campsitedefault.Decision;
+import io.pillopl.webservice.console.characterization.campsitedefault.Decision.Refusal;
+import io.pillopl.webservice.console.characterization.campsitedefault.SocketPrice;
+import io.pillopl.webservice.console.characterization.campsitedefault.SocketPrice.PricedBy;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+/**
+ * Driver of the running system through the operations console in Chromium (analiza/e2e/actions.md): each operation
+ * logs in as its person, opens the tab and clicks what that person would click; what the screen shows is the answer.
+ * Set-up without a screen (pedestal under a campsite) goes through the console HTTP API as the market admin.
+ * Names get a tag of the run, the running system keeps every earlier run. Evidence: video, a screenshot after every
+ * operation and steps.log under analiza/e2e/evidence/&amp;lt;mode&amp;gt;/&amp;lt;test&amp;gt;/; with e2e.trace also a Playwright trace
+ * (about 80 MB per test).
+ * &lt;p&gt;
+ * System properties: {@code e2e.consoleUrl} (default http://localhost:15173), {@code e2e.evidence} (default
+ * ../analiza/e2e/evidence), {@code e2e.standIn} (diagnostic: every person is played by this demo user),
+ * {@code e2e.trace}, {@code e2e.headed}.
+ */
+public class ConsoleCampsitePricing implements CampsitePricing, AutoCloseable {
+
+    private static final String ADMIN = &quot;admin&quot;;
+    private static final String SITE_ROOT = &quot;Croatia campsites&quot;;
+    private static final DateTimeFormatter LOCAL = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&#x27;T&#x27;HH:mm&quot;);
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final boolean TRACE = Boolean.getBoolean(&quot;e2e.trace&quot;);
+    private static final Map&lt;String, PricedBy&gt; CHAIN_LABELS = Map.of(
+            &quot;seasonal contract&quot;, PricedBy.SEASONAL_CONTRACT, &quot;socket&quot;, PricedBy.SOCKET, &quot;pedestal&quot;, PricedBy.PEDESTAL,
+            &quot;campsite default&quot;, PricedBy.CAMPSITE_DEFAULT, &quot;market default&quot;, PricedBy.MARKET_DEFAULT);
+
+    private static Playwright playwright;
+    private static Browser browser;
+
+    private final String url = System.getProperty(&quot;e2e.consoleUrl&quot;, &quot;http://localhost:15173&quot;);
+    private final String standIn = System.getProperty(&quot;e2e.standIn&quot;);
+    private final String tag;
+    private final Path evidence;
+    private final BrowserContext context;
+    private final Page page;
+    private final APIRequestContext api;
+
+    private final Map&lt;String, String&gt; names = new HashMap&lt;&gt;();
+    private final Map&lt;String, Long&gt; groupIds = new HashMap&lt;&gt;();
+    private final Map&lt;String, String&gt; displayOfPedestal = new HashMap&lt;&gt;();
+    private final Map&lt;String, Long&gt; socketIds = new HashMap&lt;&gt;();
+    private final Map&lt;String, String&gt; usernames = new HashMap&lt;&gt;();
+    private String loggedIn;
+    private int step;
+
+    private ConsoleCampsitePricing(String testName) {
+        tag = randomTag();
+        evidence = Path.of(System.getProperty(&quot;e2e.evidence&quot;, &quot;../analiza/e2e/evidence&quot;))
+                .resolve(standIn == null ? &quot;strict&quot; : &quot;stand-in-&quot; + standIn).resolve(testName).toAbsolutePath();
+        try {
+            Files.createDirectories(evidence);
+            Files.deleteIfExists(evidence.resolve(&quot;steps.log&quot;));
+        } catch (IOException e) {
+            throw new IllegalStateException(&quot;no evidence directory &quot; + evidence, e);
+        }
+        context = browser().newContext(new Browser.NewContextOptions().setBaseURL(url).setViewportSize(1440, 900)
+                .setRecordVideoDir(evidence).setRecordVideoSize(1440, 900));
+        context.setDefaultTimeout(20_000);
+        if (TRACE) {
+            context.tracing().start(new Tracing.StartOptions().setScreenshots(true).setSnapshots(true)
+                    .setTitle(testName));
+        }
+        page = context.newPage();
+        api = playwright.request().newContext(new APIRequest.NewContextOptions().setBaseURL(url));
+        log(&quot;run tag &quot; + tag + (standIn == null ? &quot;, strict&quot; : &quot;, STAND-IN: every person is played by &quot; + standIn));
+    }
+
+    public static ConsoleCampsitePricing start(String testName) {
+        return new ConsoleCampsitePricing(testName);
+    }
+
+    // ---- set-up ----
+
+    @Override
+    public void openCampsite(String campsite) {
+        createGroup(SITE_ROOT, campsite);
+    }
+
+    @Override
+    public void openSection(String campsite, String section) {
+        createGroup(names.get(campsite), section);
+    }
+
+    private void createGroup(String parentDisplayName, String name) {
+        String systemName = tagged(name);
+        asPerson(ADMIN);
+        openTab(&quot;Organisation&quot;);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(&quot;Campsites&quot;).setExact(true)).click();
+        settle();
+        page.getByTestId(&quot;create-group&quot;).click();
+        Locator dialog = page.getByRole(AriaRole.DIALOG);
+        choose(dialog.getByLabel(&quot;Parent group&quot;), parentDisplayName);
+        dialog.getByLabel(&quot;Name&quot;, new Locator.GetByLabelOptions().setExact(false)).first().fill(systemName);
+        dialog.getByLabel(&quot;Display name&quot;).fill(systemName);
+        Response response = clickAndAwait(dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Create&quot;).setExact(true)), &quot;/group/createGroup&quot;);
+        Decision decision = decision(response);
+        if (!decision.isAccepted()) {
+            throw new IllegalStateException(&quot;group &quot; + systemName + &quot; not created: &quot; + decision.refusal());
+        }
+        names.put(name, systemName);
+        groupIds.put(name, json(response).path(&quot;group&quot;).path(&quot;id&quot;).asLong());
+        evidence(&quot;open &quot; + name + &quot; under &quot; + parentDisplayName);
+    }
+
+    /**
+     * No screen puts a pedestal into a chosen campsite: the supplier import of the console API does (set-up).
+     */
+    @Override
+    public void installPedestal(String pedestalCode, String campsiteOrSection) {
+        String code = pedestalCode + &quot;-&quot; + tag;
+        Map&lt;String, Object&gt; pedestal = new HashMap&lt;&gt;();
+        pedestal.put(&quot;externalId&quot;, code);
+        pedestal.put(&quot;manufacturer&quot;, &quot;WF&quot;);
+        pedestal.put(&quot;typeName&quot;, &quot;WF-1&quot;);
+        pedestal.put(&quot;groupId&quot;, groupIds.get(campsiteOrSection));
+        pedestal.put(&quot;campsiteName&quot;, names.get(campsiteOrSection));
+        pedestal.put(&quot;street&quot;, &quot;Obala&quot;);
+        pedestal.put(&quot;houseNumber&quot;, &quot;1&quot;);
+        pedestal.put(&quot;zipcode&quot;, &quot;52210&quot;);
+        pedestal.put(&quot;city&quot;, &quot;Rovinj&quot;);
+        pedestal.put(&quot;countryIso&quot;, &quot;HR&quot;);
+        pedestal.put(&quot;sockets&quot;, List.of(Map.of(&quot;externalId&quot;, code + &quot;_1&quot;, &quot;position&quot;, 1, &quot;name&quot;, code + &quot;_1&quot;)));
+        apiCall(&quot;/api/console/commissioning/importSupplierPedestals&quot;,
+                Map.of(&quot;networkOwned&quot;, false, &quot;pedestals&quot;, List.of(pedestal)));
+        for (JsonNode campsite : apiCall(&quot;/api/console/map/getMapData&quot;, Map.of()).path(&quot;map&quot;).path(&quot;campsites&quot;)) {
+            for (JsonNode p : campsite.path(&quot;pedestals&quot;)) {
+                if (code.equals(p.path(&quot;code&quot;).asText())) {
+                    socketIds.put(pedestalCode, p.path(&quot;sockets&quot;).path(0).path(&quot;id&quot;).asLong());
+                    displayOfPedestal.put(pedestalCode, campsite.path(&quot;displayName&quot;).asText());
+                }
+            }
+        }
+        if (!socketIds.containsKey(pedestalCode)) {
+            throw new IllegalStateException(&quot;pedestal &quot; + code + &quot; imported but not on the map of the admin&quot;);
+        }
+        names.put(pedestalCode, code);
+        log(&quot;API set-up: pedestal &quot; + code + &quot; imported into &quot; + names.get(campsiteOrSection) + &quot;, socket id &quot;
+                + socketIds.get(pedestalCode));
+    }
+
+    @Override
+    public void hireManager(String person, String campsite) {
+        hire(person, campsite, &quot;Campsite manager&quot;);
+    }
+
+    @Override
+    public void hireReception(String person, String campsite) {
+        hire(person, campsite, &quot;Reception&quot;);
+    }
+
+    /**
+     * Invite, password and role go through Administration; the scope of the campsite cannot (actions.md).
+     */
+    private void hire(String person, String campsite, String role) {
+        if (standIn != null) {
+            usernames.put(person, standIn);
+            log(&quot;STAND-IN: &quot; + person + &quot; of &quot; + campsite + &quot; is played by &quot; + standIn);
+            return;
+        }
+        String local = (&quot;wf-&quot; + person + &quot;-&quot; + tag).toLowerCase().replaceAll(&quot;[^a-z0-9]+&quot;, &quot;-&quot;);
+        asPerson(ADMIN);
+        openTab(&quot;Administration&quot;);
+        page.getByTestId(&quot;invite-user&quot;).click();
+        Locator dialog = page.getByRole(AriaRole.DIALOG);
+        dialog.getByLabel(&quot;Name&quot;).fill(person);
+        dialog.getByLabel(&quot;E-mail&quot;).fill(local + &quot;@wf.example&quot;);
+        Response invited = clickAndAwait(dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Invite&quot;)), &quot;/user/createUser&quot;);
+        String username = json(invited).path(&quot;user&quot;).path(&quot;username&quot;).asText();
+        page.getByLabel(&quot;Username, name or e-mail&quot;).fill(username);
+        settle();
+        page.getByTestId(&quot;password-&quot; + username).click();
+        page.getByRole(AriaRole.DIALOG).getByLabel(&quot;New password&quot;).fill(password(username));
+        Decision password = decision(clickAndAwait(page.getByRole(AriaRole.DIALOG).getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(&quot;Set password&quot;)), &quot;/user/setPassword&quot;));
+        page.getByTestId(&quot;roles-&quot; + username).click();
+        Locator roles = page.getByRole(AriaRole.DIALOG);
+        roles.getByLabel(role, new Locator.GetByLabelOptions().setExact(true)).check();
+        Response replaced = clickAndAwait(roles.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Replace roles&quot;)), &quot;/user/replaceUserRoles&quot;);
+        Decision granted = decision(replaced);
+        usernames.put(person, username);
+        evidence(&quot;hire &quot; + person + &quot; as &quot; + role + &quot; (&quot; + username + &quot;): password &quot; + describe(password)
+                + &quot;, role &quot; + describe(granted) + &quot;, no scope&quot;);
+        throw new UnsupportedOperationException(&quot;Cannot hire &quot; + person + &quot; for campsite &quot; + names.get(campsite)
+                + &quot; through the console. Administration invited &quot; + username + &quot; (createUser gives no scope), set &quot;
+                + &quot;the password (&quot; + describe(password) + &quot;) and asked for the role &quot; + role + &quot; (&quot;
+                + describe(granted) + (granted.isAccepted() ? &quot;&quot; : &quot;: &quot; + json(replaced).path(&quot;message&quot;).asText())
+                + &quot;). No screen and no console API gives a user a SITE scope group (setupAffiliateOwner only &quot;
+                + &quot;scopes to &#x27;AFFILIATE &lt;user&gt;&#x27;); the legacy ConsoleFixture writes the scope straight into the &quot;
+                + &quot;database, which this driver must not do.&quot;);
+    }
+
+    @Override
+    public Decision publishTariff(String tariff, BigDecimal pricePerKwh) {
+        String name = tagged(tariff);
+        asPerson(ADMIN);
+        openTab(&quot;Tariffs&quot;);
+        page.getByTestId(&quot;new-tariff&quot;).click();
+        Locator editor = page.getByTestId(&quot;tariff-editor&quot;);
+        editor.getByLabel(&quot;Name&quot;, new Locator.GetByLabelOptions().setExact(false)).first().fill(name);
+        editor.getByLabel(&quot;Description&quot;).fill(name + &quot; per kWh&quot;);
+        editor.getByLabel(&quot;Price (EUR per kWh)&quot;).fill(pricePerKwh.toPlainString());
+        Decision decision = decision(clickAndAwait(editor.getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(&quot;Save tariff&quot;)), &quot;/tariff/saveTariff&quot;));
+        if (decision.isAccepted()) {
+            names.put(tariff, name);
+        }
+        evidence(&quot;publish &quot; + tariff + &quot; at &quot; + pricePerKwh + &quot; -&gt; &quot; + describe(decision));
+        return decision;
+    }
+
+    @Override
+    public Decision makeMarketStandard(String tariff) {
+        asPerson(ADMIN);
+        openTab(&quot;Tariffs&quot;);
+        selectTariff(tariff);
+        page.getByTestId(&quot;tariff-detail&quot;).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Set as market default&quot;)).click();
+        Decision decision = decision(clickAndAwait(page.getByRole(AriaRole.DIALOG).getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName(&quot;Confirm&quot;)), &quot;/tariff/setMarketDefaultTariff&quot;));
+        evidence(&quot;market default &quot; + tariff + &quot; -&gt; &quot; + describe(decision));
+        return decision;
+    }
+
+    // ---- what the people do and see ----
+
+    @Override
+    public Decision pricePedestalWith(String person, String pedestalCode, String tariff) {
+        asPerson(person);
+        openTabOf(person, &quot;Tariffs&quot;);
+        selectTariff(tariff);
+        page.getByTestId(&quot;tariff-detail&quot;).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Apply to pedestals&quot;)).click();
+        Locator dialog = page.getByRole(AriaRole.DIALOG);
+        String option = displayOfPedestal.get(pedestalCode) + &quot;: &quot; + names.get(pedestalCode);
+        dialog.getByLabel(&quot;Pedestals&quot;).click();
+        Locator item = page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(option).setExact(true));
+        if (item.count() == 0) {
+            page.keyboard().press(&quot;Escape&quot;);
+            evidence(&quot;price &quot; + pedestalCode + &quot; with &quot; + tariff + &quot; -&gt; pedestal not offered&quot;);
+            return Decision.refused(Refusal.NOT_ALLOWED);
+        }
+        item.click();
+        page.keyboard().press(&quot;Escape&quot;);
+        dialog.getByLabel(&quot;Valid from&quot;).fill(LocalDateTime.now().minusDays(1).withHour(0).withMinute(0).format(LOCAL));
+        Decision decision = decision(clickAndAwait(dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Apply&quot;).setExact(true)), &quot;/tariff/applyTariffToPedestals&quot;));
+        evidence(&quot;price &quot; + pedestalCode + &quot; with &quot; + tariff + &quot; -&gt; &quot; + describe(decision));
+        return decision;
+    }
+
+    @Override
+    public Decision setCampsiteDefault(String person, String campsiteOrSection, String tariff) {
+        asPerson(person);
+        openTabOf(person, &quot;Tariffs&quot;);
+        selectTariff(tariff);
+        page.getByTestId(&quot;tariff-detail&quot;).getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Set as campsite default&quot;)).click();
+        Locator dialog = page.getByRole(AriaRole.DIALOG);
+        dialog.getByLabel(&quot;Campsite&quot;).click();
+        String campsite = names.getOrDefault(campsiteOrSection, campsiteOrSection);
+        Locator option = page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(campsite).setExact(true));
+        if (option.count() == 0) {
+            // the list holds the campsites of the person&#x27;s scope: the screen does not let the request be made
+            evidence(&quot;set campsite default of &quot; + campsiteOrSection + &quot; to &quot; + tariff
+                    + &quot; -&gt; campsite not offered in the list (NOT_ALLOWED)&quot;);
+            page.keyboard().press(&quot;Escape&quot;);
+            return Decision.refused(Refusal.NOT_ALLOWED);
+        }
+        option.click();
+        Decision decision = decision(clickAndAwait(dialog.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Set default&quot;)), &quot;/tariff/setCampsiteDefaultTariff&quot;));
+        evidence(&quot;set campsite default of &quot; + campsiteOrSection + &quot; to &quot; + tariff + &quot; -&gt; &quot; + describe(decision));
+        return decision;
+    }
+
+    @Override
+    public SocketPrice priceOfSocket(String person, String pedestalCode) {
+        asPerson(person);
+        openTabOf(person, &quot;Tariffs&quot;);
+        Locator chain = page.getByTestId(&quot;assignment-chain&quot;);
+        chain.scrollIntoViewIfNeeded();
+        Response response = page.waitForResponse(r -&gt; r.url().endsWith(&quot;/tariff/findSocketTariff&quot;)
+                &amp;&amp; r.request().postData() != null
+                &amp;&amp; r.request().postData().contains(&quot;\&quot;socketId\&quot;:&quot; + socketIds.get(pedestalCode)),
+                () -&gt; choose(chain.getByTestId(&quot;chain-socket&quot;).getByRole(AriaRole.COMBOBOX), socketOption(pedestalCode)));
+        settle();
+        Locator sentence = chain.locator(&quot;p&quot;, new Locator.LocatorOptions().setHasText(&quot;gets&quot;));
+        assertThat(sentence).isVisible();
+        String text = sentence.innerText();
+        Matcher seen = Pattern.compile(&quot;gets (.*?) \\(.*\\) from the (.*)\\.$&quot;).matcher(text.trim());
+        SocketPrice price;
+        if (!seen.find() || seen.group(1).isBlank()) {
+            price = new SocketPrice(null, PricedBy.NO_TARIFF);
+        } else {
+            PricedBy by = CHAIN_LABELS.get(seen.group(2).trim());
+            price = new SocketPrice(untagged(seen.group(1).trim()), by != null ? by : PricedBy.NO_TARIFF);
+        }
+        JsonNode api = json(response).path(&quot;socketTariff&quot;);
+        evidence(person + &quot; sees socket of &quot; + pedestalCode + &quot;: \&quot;&quot; + text + &quot;\&quot; -&gt; &quot; + price + &quot; (API answered &quot;
+                + api.path(&quot;tariff&quot;).path(&quot;name&quot;).asText(null) + &quot; / &quot; + api.path(&quot;source&quot;).asText(null) + &quot;)&quot;);
+        return price;
+    }
+
+    @Override
+    public BigDecimal costOfSupply(String person, String pedestalCode, BigDecimal kwh) {
+        asPerson(person);
+        openTabOf(person, &quot;Tariffs&quot;);
+        Locator simulator = page.getByTestId(&quot;price-simulator&quot;);
+        simulator.scrollIntoViewIfNeeded();
+        choose(simulator.getByTestId(&quot;simulator-socket&quot;).getByRole(AriaRole.COMBOBOX), socketOption(pedestalCode));
+        LocalDateTime plugIn = LocalDateTime.now().minusHours(2);
+        simulator.getByLabel(&quot;Plug-in&quot;).fill(plugIn.format(LOCAL));
+        simulator.getByLabel(&quot;Plug-out&quot;).fill(plugIn.plusHours(1).format(LOCAL));
+        simulator.getByLabel(&quot;kWh&quot;).fill(kwh.toPlainString());
+        simulator.getByLabel(&quot;Nights&quot;).fill(&quot;&quot;);
+        Response response = clickAndAwait(simulator.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions()
+                .setName(&quot;Simulate&quot;)), &quot;/tariff/simulatePrice&quot;);
+        Locator cost = page.getByTestId(&quot;simulation-cost&quot;);
+        assertThat(cost).isVisible();
+        String shown = cost.innerText();
+        String summary = page.getByTestId(&quot;simulation-result&quot;).locator(&quot;p&quot;).first().innerText();
+        BigDecimal value = money(shown);
+        evidence(person + &quot; simulates &quot; + kwh + &quot; kWh on &quot; + pedestalCode + &quot;: \&quot;&quot; + shown + &quot;\&quot; &quot; + summary
+                + &quot; -&gt; &quot; + value + &quot; (API answered &quot; + json(response).path(&quot;simulation&quot;).path(&quot;cost&quot;).asText() + &quot;)&quot;);
+        return value;
+    }
+
+    // ---- browser ----
+
+    private void asPerson(String person) {
+        String username = ADMIN.equals(person) ? ADMIN : usernames.get(person);
+        if (username == null) {
+            throw new IllegalStateException(person + &quot; was never hired&quot;);
+        }
+        if (username.equals(loggedIn)) {
+            return;
+        }
+        if (loggedIn != null) {
+            page.navigate(&quot;/&quot;);
+            page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(&quot;Log out&quot;)).click();
+            page.waitForURL(&quot;**/login&quot;);
+        }
+        page.navigate(&quot;/login&quot;);
+        page.getByLabel(&quot;Username&quot;).fill(username);
+        page.getByLabel(&quot;Password&quot;).fill(password(username));
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName(&quot;Log in&quot;)).click();
+        assertThat(page.getByTestId(&quot;current-user&quot;)).isVisible();
+        loggedIn = username;
+        log(&quot;logged in as &quot; + username + (ADMIN.equals(person) ? &quot;&quot; : &quot; (&quot; + person + &quot;)&quot;));
+    }
+
+    /**
+     * A fresh page load (the console caches the campsites for five minutes), then a click on the tab.
+     */
+    private void openTab(String label) {
+        page.navigate(&quot;/&quot;);
+        assertThat(page.getByTestId(&quot;current-user&quot;)).isVisible();
+        page.getByRole(AriaRole.TAB, new Page.GetByRoleOptions().setName(label).setExact(true)).click();
+        settle();
+    }
+
+    private void openTabOf(String person, String label) {
+        page.navigate(&quot;/&quot;);
+        assertThat(page.getByTestId(&quot;current-user&quot;)).isVisible();
+        Locator tab = page.getByRole(AriaRole.TAB, new Page.GetByRoleOptions().setName(label).setExact(true));
+        if (tab.count() == 0) {
+            List&lt;String&gt; tabs = page.getByRole(AriaRole.TAB).allInnerTexts();
+            evidence(person + &quot; has no tab &quot; + label);
+            throw new UnsupportedOperationException(&quot;No screen: &quot; + person + &quot; (&quot; + loggedIn + &quot;) has no tab &#x27;&quot;
+                    + label + &quot;&#x27; (it needs TARIFF_EDIT); the tabs shown are &quot; + tabs);
+        }
+        tab.click();
+        settle();
+    }
+
+    private void settle() {
+        try {
+            page.waitForLoadState(LoadState.NETWORKIDLE, new Page.WaitForLoadStateOptions().setTimeout(10_000));
+        } catch (RuntimeException pollingPage) {
+            // pages that poll are never idle; the spinners decide
+        }
+        assertThat(page.locator(&quot;.MuiCircularProgress-root&quot;)).hasCount(0);
+    }
+
+    private void choose(Locator select, String option) {
+        select.click();
+        page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(option).setExact(true)).click();
+        assertThat(page.getByRole(AriaRole.LISTBOX)).hasCount(0);
+    }
+
+    /**
+     * The tariff grid pages by 25: the row is looked up page by page, as a person would.
+     */
+    private void selectTariff(String tariff) {
+        String name = names.getOrDefault(tariff, tariff);
+        Locator grid = page.getByTestId(&quot;tariffs&quot;);
+        Locator cell = grid.getByRole(AriaRole.GRIDCELL, new Locator.GetByRoleOptions().setName(name).setExact(true));
+        while (cell.count() == 0) {
+            Locator next = grid.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(&quot;Go to next page&quot;));
+            if (next.count() == 0 || next.isDisabled()) {
+                throw new IllegalStateException(&quot;tariff &quot; + name + &quot; is not in the tariff list&quot;);
+            }
+            next.click();
+        }
+        cell.click();
+        assertThat(page.getByTestId(&quot;tariff-detail&quot;)).containsText(&quot;Tariff builder: &quot; + name);
+    }
+
+    private Response clickAndAwait(Locator button, String operation) {
+        // the message of an earlier action must not be read as the answer to this one
+        Locator earlier = page.getByTestId(&quot;notification&quot;);
+        if (earlier.count() &gt; 0) {
+            earlier.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(&quot;Close&quot;)).click();
+            assertThat(earlier).hasCount(0);
+        }
+        return page.waitForResponse(r -&gt; r.url().endsWith(operation) &amp;&amp; &quot;POST&quot;.equals(r.request().method()),
+                button::click);
+    }
+
+    private String socketOption(String pedestalCode) {
+        return displayOfPedestal.get(pedestalCode) + &quot;: &quot; + socketIds.get(pedestalCode);
+    }
+
+    private Decision decision(Response response) {
+        Locator notification = page.getByTestId(&quot;notification&quot;);
+        String message;
+        try {
+            notification.waitFor(new Locator.WaitForOptions().setTimeout(5_000));
+            message = notification.innerText();
+        } catch (RuntimeException noSnackbar) {
+            message = &quot;(no message on the screen)&quot;;
+        }
+        log(&quot;  &quot; + response.url().replace(url, &quot;&quot;) + &quot; answered &quot; + response.status() + &quot;, screen says: &quot; + message);
+        return switch (response.status()) {
+            case 200 -&gt; Decision.accepted();
+            case 400 -&gt; Decision.refused(Refusal.WRONG_REQUEST);
+            case 403 -&gt; Decision.refused(Refusal.NOT_ALLOWED);
+            case 404 -&gt; Decision.refused(Refusal.NOT_FOUND);
+            case 409 -&gt; Decision.refused(Refusal.CONFLICT);
+            default -&gt; Decision.refused(Refusal.OTHER);
+        };
+    }
+
+    // ---- console API for set-up without a screen ----
+
+    private JsonNode apiCall(String path, Object body) {
+        if (cookie(&quot;JSESSIONID&quot;) == null) {
+            api.get(&quot;/api/console/auth/currentUser&quot;);
+            post(&quot;/api/console/auth/login&quot;, Map.of(&quot;username&quot;, ADMIN, &quot;password&quot;, password(ADMIN)));
+        }
+        return post(path, body);
+    }
+
+    private JsonNode post(String path, Object body) {
+        try {
+            APIResponse response = api.post(path, RequestOptions.create()
+                    .setHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)
+                    .setHeader(&quot;X-XSRF-TOKEN&quot;, cookie(&quot;XSRF-TOKEN&quot;))
+                    .setData(JSON.writeValueAsString(body)));
+            if (response.status() != 200) {
+                throw new IllegalStateException(path + &quot; answered &quot; + response.status() + &quot;: &quot; + response.text());
+            }
+            return JSON.readTree(response.text());
+        } catch (IOException e) {
+            throw new IllegalStateException(path + &quot; failed&quot;, e);
+        }
+    }
+
+    private String cookie(String name) {
+        try {
+            for (JsonNode cookie : JSON.readTree(api.storageState()).path(&quot;cookies&quot;)) {
+                if (name.equals(cookie.path(&quot;name&quot;).asText())) {
+                    return cookie.path(&quot;value&quot;).asText();
+                }
+            }
+            return null;
+        } catch (IOException e) {
+            throw new IllegalStateException(&quot;unreadable cookies&quot;, e);
+        }
+    }
+
+    // ---- evidence ----
+
+    private void evidence(String what) {
+        step++;
+        String file = String.format(&quot;%02d-%s.png&quot;, step, what.replaceAll(&quot;[^A-Za-z0-9]+&quot;, &quot;-&quot;)
+                .replaceAll(&quot;^-|-$&quot;, &quot;&quot;));
+        file = file.length() &gt; 90 ? file.substring(0, 86) + &quot;.png&quot; : file;
+        page.screenshot(new Page.ScreenshotOptions().setPath(evidence.resolve(file)).setFullPage(true));
+        log(String.format(&quot;%02d %s [%s]&quot;, step, what, file));
+    }
+
+    private void log(String line) {
+        try {
+            Files.writeString(evidence.resolve(&quot;steps.log&quot;), line + System.lineSeparator(), StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        System.out.println(&quot;[e2e] &quot; + line);
+    }
+
+    @Override
+    public void close() {
+        try {
+            if (TRACE) {
+                context.tracing().stop(new Tracing.StopOptions().setPath(evidence.resolve(&quot;trace.zip&quot;)));
+            }
+            context.close();
+            if (page.video() != null) {
+                page.video().saveAs(evidence.resolve(&quot;video.webm&quot;));
+                page.video().delete();
+            }
+        } finally {
+            api.dispose();
+        }
+    }
+
+    // ---- names ----
+
+    private String tagged(String name) {
+        return name + &quot; &quot; + tag;
+    }
+
+    private String untagged(String systemName) {
+        return names.entrySet().stream().filter(e -&gt; e.getValue().equals(systemName)).map(Map.Entry::getKey)
+                .findFirst().orElse(systemName);
+    }
+
+    private String password(String username) {
+        return ADMIN.equals(username) || username.equals(standIn) ? &quot;demo-&quot; + username : &quot;Wf-&quot; + tag + &quot;-secret&quot;;
+    }
+
+    private static BigDecimal money(String shown) {
+        Matcher number = Pattern.compile(&quot;-?\\d[\\d.,]*&quot;).matcher(shown.replace(&#x27; &#x27;, &#x27; &#x27;));
+        if (!number.find()) {
+            return null;
+        }
+        String digits = number.group();
+        int comma = digits.lastIndexOf(&#x27;,&#x27;);
+        int dot = digits.lastIndexOf(&#x27;.&#x27;);
+        digits = comma &gt; dot ? digits.replace(&quot;.&quot;, &quot;&quot;).replace(&#x27;,&#x27;, &#x27;.&#x27;) : digits.replace(&quot;,&quot;, &quot;&quot;);
+        return new BigDecimal(digits);
+    }
+
+    private static String describe(Decision decision) {
+        return decision.isAccepted() ? &quot;accepted&quot; : &quot;refused &quot; + decision.refusal();
+    }
+
+    private static JsonNode json(Response response) {
+        try {
+            return JSON.readTree(response.text());
+        } catch (IOException e) {
+            throw new IllegalStateException(&quot;unreadable answer of &quot; + response.url(), e);
+        }
+    }
+
+    private static String randomTag() {
+        String letters = &quot;ABCDEFGHJKLMNPQRSTUVWXYZ23456789&quot;;
+        Random random = new Random();
+        StringBuilder tag = new StringBuilder();
+        for (int i = 0; i &lt; 4; i++) {
+            tag.append(letters.charAt(random.nextInt(letters.length())));
+        }
+        return tag.toString();
+    }
+
+    private static synchronized Browser browser() {
+        if (browser == null) {
+            // the Chromium build 1248 of ~/Library/Caches/ms-playwright fits Playwright 1.64.0: nothing is downloaded
+            Map&lt;String, String&gt; env = new HashMap&lt;&gt;(System.getenv());
+            env.put(&quot;PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD&quot;, &quot;1&quot;);
+            playwright = Playwright.create(new Playwright.CreateOptions().setEnv(env));
+            browser = playwright.chromium().launch(new BrowserType.LaunchOptions()
+                    .setHeadless(!Boolean.getBoolean(&quot;e2e.headed&quot;)));
+            Runtime.getRuntime().addShutdownHook(new Thread(playwright::close));
+        }
+        return browser;
+    }
+}</code></pre></div></article><footer class="stopka">Training materials: “Working with legacy systems using AI”.</footer></main><script>function ustawOs(os){document.querySelectorAll('.ramka.os').forEach(r=>{
+r.querySelectorAll('pre[data-os]').forEach(p=>p.hidden=p.dataset.os!==os);
+r.querySelectorAll('.system button').forEach(b=>b.classList.toggle('wl',b.dataset.os===os))});try{localStorage.setItem('os',os)}catch(e){}}
+document.querySelectorAll('.system button').forEach(b=>b.addEventListener('click',()=>ustawOs(b.dataset.os)));
+try{const o=localStorage.getItem('os')||(/Win/.test(navigator.platform)?'win':'');if(o)ustawOs(o)}catch(e){}
+function ustawDroge(k){document.querySelectorAll('.drogi').forEach(g=>{const s=[...g.querySelectorAll(':scope>section')];
+if(!s.some(x=>x.dataset.droga===k))return;s.forEach(x=>x.hidden=x.dataset.droga!==k);
+g.querySelectorAll('.wybor button').forEach(b=>b.classList.toggle('wl',b.dataset.droga===k))});try{localStorage.setItem('droga',k)}catch(e){}}
+document.querySelectorAll('.drogi .wybor button').forEach(b=>b.addEventListener('click',()=>ustawDroge(b.dataset.droga)));
+try{const d=localStorage.getItem('droga');if(d)ustawDroge(d)}catch(e){}
+document.querySelectorAll('.ramka>.kopiuj').forEach(b=>b.addEventListener('click',()=>{
+const t=b.parentElement.querySelector('pre:not([hidden]),blockquote');let x=t.innerText.trim();
+// zsh na macOS bez konfiguracji nie zna komentarzy w wklejonych komendach: z bloków bash wycinamy # …
+const k=t.querySelector('code');if(t.dataset.os==='unix'||(k&&/lang-(bash|sh|zsh|shell)/.test(k.className)))
+x=x.split('\n').filter(l=>!/^\s*#/.test(l)).map(l=>l.replace(/\s+#\s.*$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+navigator.clipboard.writeText(x).then(()=>{
+const s=b.textContent;b.textContent='✓ copied';setTimeout(()=>b.textContent=s,1500)})}))</script></body></html>

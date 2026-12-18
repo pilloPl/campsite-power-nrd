@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 400" role="img" aria-label="The tests workflow: five steps, three gates, and the sixth step you add."><style>
+.b rect{fill:#fff;stroke-width:3}.b .t{font:600 17px system-ui,sans-serif;fill:#111}.b .nr{font:700 15px ui-monospace,Menlo,monospace}
+.b .w{font:12.5px ui-monospace,Menlo,monospace;fill:#444}.q rect{fill:none;stroke-dasharray:8 6}.q .t{font:700 30px ui-monospace,Menlo,monospace;fill:#e0352b}
+.e{fill:none;stroke:#999;stroke-width:2.5}.back{fill:none;stroke:#e0352b;stroke-width:2;stroke-dasharray:6 5}.bl{font:13px ui-monospace,Menlo,monospace;fill:#e0352b}
+.g rect{fill:#eaf6ee;stroke:#1d7a46;stroke-width:2}.g text{font:13px ui-monospace,Menlo,monospace;fill:#1d5c33}
+.lg{font:14px system-ui,sans-serif;fill:#333}.h{font:600 15px system-ui,sans-serif;fill:#666;letter-spacing:.06em}
+</style><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0352b"/></marker></defs>
+<rect x="0" y="0" width="1300" height="400" rx="14" fill="#fff"/>
+<text class="h" x="18" y="32">ONE RUN OF /tests-workflow, LEFT TO RIGHT</text>
+<g class="b"><rect x="18" y="60" width="190" height="196" rx="10" stroke="#1d7a46"/>
+<text class="nr" x="32" y="86" fill="#1d7a46">1</text>
+<text class="t" x="32" y="112">Clients of the</text>
+<text class="t" x="32" y="134">method</text>
+<text class="w" x="32" y="164">script: CodeGraph</text>
+<text class="w" x="32" y="182">agent: reads code</text>
+</g>
+<path class="e" d="M211 158.0H229" marker-end="url(#a)"/>
+<g class="b"><rect x="233" y="60" width="190" height="196" rx="10" stroke="#7a4fd6"/>
+<text class="nr" x="247" y="86" fill="#7a4fd6">2</text>
+<text class="t" x="247" y="112">Advisor: questions,</text>
+<text class="t" x="247" y="134">answers, effects</text>
+<text class="w" x="247" y="164">agent, fresh context</text>
+<text class="w" x="247" y="182">skill: observable-</text>
+<text class="w" x="247" y="200">behavior-test-advisor</text>
+</g>
+<path class="e" d="M426 158.0H444" marker-end="url(#a)"/>
+<g class="b"><rect x="448" y="60" width="190" height="196" rx="10" stroke="#c96a00"/>
+<text class="nr" x="462" y="86" fill="#c96a00">3</text>
+<text class="t" x="462" y="112">Pick effects to</text>
+<text class="t" x="462" y="134">test</text>
+<text class="w" x="462" y="164">you</text>
+</g>
+<path class="e" d="M641 158.0H659" marker-end="url(#a)"/>
+<g class="b"><rect x="663" y="60" width="190" height="196" rx="10" stroke="#7a4fd6"/>
+<text class="nr" x="677" y="86" fill="#7a4fd6">4</text>
+<text class="t" x="677" y="112">Characterization</text>
+<text class="t" x="677" y="134">tests</text>
+<text class="w" x="677" y="164">agent, fresh context</text>
+<text class="w" x="677" y="182">skill: characteri-</text>
+<text class="w" x="677" y="200">zation-test-groups</text>
+<text class="w" x="677" y="218">scenario, DSL, port,</text>
+<text class="w" x="677" y="236">driver</text>
+</g>
+<path class="e" d="M856 158.0H874" marker-end="url(#a)"/>
+<g class="b"><rect x="878" y="60" width="190" height="196" rx="10" stroke="#1d7a46"/>
+<text class="nr" x="892" y="86" fill="#1d7a46">5</text>
+<text class="t" x="892" y="112">Gates</text>
+<text class="w" x="892" y="142">script, no LLM</text>
+</g>
+<path class="e" d="M1071 158.0H1089" marker-end="url(#a)"/>
+<g class="b q"><rect x="1093" y="60" width="190" height="196" rx="10" stroke="#e0352b"/>
+<text class="nr" x="1107" y="86" fill="#e0352b">6</text>
+<text class="t" x="1188.0" y="164" text-anchor="middle">? ? ? ?</text><text class="w" x="1188.0" y="198" text-anchor="middle">you plug in here</text>
+</g>
+<g class="g"><rect x="878" y="276" width="190" height="28" rx="14"/><text x="973.0" y="295" text-anchor="middle">vocabulary</text></g>
+<g class="g"><rect x="878" y="312" width="190" height="28" rx="14"/><text x="973.0" y="331" text-anchor="middle">tests green, count > 0</text></g>
+<g class="g"><rect x="878" y="348" width="190" height="28" rx="14"/><text x="973.0" y="367" text-anchor="middle">break once</text></g>
+<path class="e" d="M973.0 256V274" />
+<path class="back" d="M874 326H758.0V262" marker-end="url(#r)"/>
+<text class="bl" x="748.0" y="318" text-anchor="end">a gate is red: fix,</text><text class="bl" x="748.0" y="335" text-anchor="end">gates again, 2 tries</text>
+<rect x="18" y="288" width="16" height="16" rx="3" fill="none" stroke="#7a4fd6" stroke-width="3"/><text class="lg" x="42" y="301">an agent (LLM) decides</text>
+<rect x="18" y="316" width="16" height="16" rx="3" fill="none" stroke="#1d7a46" stroke-width="3"/><text class="lg" x="42" y="329">a script decides</text>
+<rect x="18" y="344" width="16" height="16" rx="3" fill="none" stroke="#c96a00" stroke-width="3"/><text class="lg" x="42" y="357">you decide</text>
+</svg>

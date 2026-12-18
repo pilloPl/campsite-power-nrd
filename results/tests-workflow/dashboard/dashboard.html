@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests workflow</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b23; --panel2: #1b222c; --line: #2a323d; --text: #e6edf3; --muted: #8b949e; --dim: #5d6672;
+    --det: #58a6ff; --llm: #bc8cff; --you: #ff9e64; --code: #3fb950; --ass: #e3b341; --fail: #f85149;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.35 var(--sans); }
+  body { display: flex; flex-direction: column; padding: 14px 18px 16px; gap: 12px; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 18px; min-height: 52px; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .target { font: 600 22px var(--mono); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clock { font: 600 26px var(--mono); color: var(--text); padding: 4px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .clock small { font: 500 12px var(--sans); color: var(--muted); margin-right: 8px; letter-spacing: .08em; text-transform: uppercase; }
+  .legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+  .det { background: var(--det); } .llm { background: var(--llm); } .you { background: var(--you); }
+  .grid { flex: 1; min-height: 0; display: grid; gap: 12px;
+    grid-template-columns: 300px 360px 1fr; grid-template-rows: 1fr 148px;
+    grid-template-areas: "steps clients main" "steps gates gates"; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-height: 0; display: flex; flex-direction: column; }
+  .panel h2 { margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+  .panel h2 .count { margin-left: auto; font: 600 13px var(--mono); letter-spacing: 0; text-transform: none; color: var(--text); }
+  .scroll { overflow: hidden; min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  #steps { grid-area: steps; } #clients { grid-area: clients; } #gates { grid-area: gates; }
+  #main { grid-area: main; display: grid; grid-template-rows: 1.35fr 1fr; gap: 12px; min-height: 0; }
+
+  .step { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 54px; background: var(--panel2); transition: border-color .4s, background .4s; }
+  .step .num { position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--mono); background: #0f141a; border: 2px solid var(--line); color: var(--muted); }
+  .step .t { font-weight: 650; font-size: 15px; }
+  .step .by { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+  .step .row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .step .time { font: 600 14px var(--mono); color: var(--muted); }
+  .step .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .pill { font: 700 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .s-running { border-color: var(--det); background: #142033; animation: glow 1.6s ease-in-out infinite; }
+  .s-running .num { border-color: var(--det); color: var(--det); }
+  .s-running .pill { color: var(--det); border-color: var(--det); }
+  .s-running .time { color: var(--text); }
+  .s-done .num { border-color: var(--code); color: var(--code); }
+  .s-done .pill { color: var(--code); border-color: #2c5e37; }
+  .s-failed { border-color: var(--fail); } .s-failed .num, .s-failed .pill { color: var(--fail); border-color: var(--fail); }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(88,166,255,.0); } 50% { box-shadow: 0 0 0 4px rgba(88,166,255,.18); } }
+  .layers { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .layers span { font: 600 11px var(--mono); padding: 2px 6px; border-radius: 6px; background: #22262e; color: var(--muted); }
+
+  .counters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .counter { border-radius: 12px; padding: 10px 12px; background: var(--panel2); border: 1px solid var(--line); }
+  .counter b { display: block; font: 700 44px/1 var(--mono); }
+  .counter span { font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .counter.c-det b { color: var(--det); } .counter.c-det { border-color: #1f3b5e; }
+  .counter.c-llm b { color: var(--llm); } .counter.c-llm { border-color: #3d2d5c; }
+  .client { border-left: 4px solid var(--det); background: var(--panel2); border-radius: 8px; padding: 7px 10px; }
+  .client.reading { border-left-color: var(--llm); }
+  .client .n { font: 600 13px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .client .to { font: 12px var(--mono); color: #aeb8c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .client .w { font: 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .client .h { font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .client { padding: 6px 10px !important; }
+  .ticker { margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .ticker div { font: 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticker div b { color: var(--dim); font-weight: 500; margin-right: 6px; }
+  .ticker div:last-child { color: var(--text); }
+  .client.test { opacity: .55; }
+  .tag { font: 700 10px var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 5px; margin-left: 6px; vertical-align: 2px; }
+  .tag.t-test { background: #2a2f37; color: var(--muted); }
+
+  .qa { background: var(--panel2); border-radius: 10px; padding: 9px 12px; border: 1px solid var(--line); }
+  .qa .q { font-weight: 600; font-size: 15px; }
+  .qa .q::before { content: "Q"; font: 700 12px var(--mono); color: var(--llm); margin-right: 8px; }
+  .qa .a { margin-top: 6px; padding: 4px 10px; border-left: 4px solid var(--code); font-size: 14px; color: #cdd6df; }
+  .qa .a.assumption { border-left-color: var(--ass); }
+  .qa .src { font: 600 12px var(--mono); margin-top: 3px; color: var(--code); }
+  .qa .a.assumption .src { color: var(--ass); }
+  .qa .pending { margin-top: 6px; font-size: 13px; color: var(--llm); }
+  .pending::after { content: "…"; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .split { font: 600 13px var(--mono); }
+  .split .g { color: var(--code); } .split .y { color: var(--ass); }
+
+  .effect { background: var(--panel2); border-radius: 10px; padding: 9px 12px; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .effect .x { font-weight: 600; }
+  .effect .meta { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .effect .meta span { background: #20262f; border-radius: 6px; padding: 2px 7px; }
+  .effect .badge { align-self: start; font: 700 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .badge.rec { color: var(--llm); border: 1px solid #4b3a6e; }
+  .badge.auto { color: #111; background: var(--ass); }
+  .badge.human { color: #111; background: var(--you); }
+  .effect.picked { border-color: var(--ass); }
+  .effect.picked.by-human { border-color: var(--you); }
+
+  .gates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; min-height: 0; }
+  .gate { border-radius: 12px; border: 1px solid var(--line); background: var(--panel2); padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .gate .gt { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .gate .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 800 14px var(--sans); background: #20262f; color: var(--muted); flex: none; }
+  .gate .ev { font: 12.5px var(--mono); color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .g-pass { border-color: #2c5e37; } .g-pass .ic { background: var(--code); color: #08130b; } .g-pass .ev { color: #b9e5c1; }
+  .g-fail { border-color: var(--fail); } .g-fail .ic { background: var(--fail); color: #fff; } .g-fail .ev { color: #ffc1bd; }
+  .g-running { border-color: var(--det); animation: glow 1.6s ease-in-out infinite; } .g-running .ic { background: var(--det); color: #06101d; }
+  .g-skipped { opacity: .5; }
+  .attempt { font: 600 13px var(--mono); color: var(--muted); }
+  .attempt.retry { color: var(--ass); }
+
+  .empty { color: var(--dim); font-size: 14px; padding: 6px 2px; }
+  .enter { animation: enter .6s ease-out both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .fresh { box-shadow: 0 0 0 2px rgba(188,140,255,.55); }
+  .waiting { position: fixed; inset: 0; display: grid; place-items: center; font-size: 22px; color: var(--muted); }
+  .done-banner { font: 700 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; }
+  .done-banner.ok { background: var(--code); color: #08130b; } .done-banner.stop { background: var(--fail); color: #fff; }
+</style>
+</head>
+<body>
+<div id="app"><div class="waiting">Waiting for the workflow…</div></div>
+<script src="state.js"></script>
+<script>
+(() => {
+  const seen = new Set();
+  let first = true;
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const ms = (iso) => (iso ? Date.parse(iso) : null);
+  const mmss = (s) => (s == null || s < 0 ? '—' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
+  const short = (w) => String(w || '').split('/').slice(-2).join('/');
+  const BY = { clients: ['det', 'llm'], advisor: ['llm'], pick: ['you'], tests: ['llm'], gates: ['det'] };
+  const BYTXT = { det: 'deterministic', llm: 'LLM', you: 'you' };
+
+  function cls(key, at) {
+    let c = '';
+    if (!seen.has(key)) { seen.add(key); if (!first) c += ' enter'; }
+    if (at && Date.now() - ms(at) < 6000) c += ' fresh';
+    return c;
+  }
+  const end = (st) => (st.finished_at ? ms(st.finished_at) : Date.now());
+
+  function steps(st) {
+    return st.steps.map((s, i) => {
+      const dur = s.started_at ? ((s.finished_at ? ms(s.finished_at) : (st.finished_at ? ms(st.finished_at) : Date.now())) - ms(s.started_at)) / 1000 : null;
+      let by = (BY[s.id] || []).map((k) => `<span class="dot ${k}"></span>${BYTXT[k]}`).join(' + ');
+      if (s.id === 'pick' && st.pick?.by === 'auto') by = `<span class="dot you"></span>you → <span style="color:var(--ass)">auto</span>`;
+      let extra = '';
+      if (s.id === 'tests') {
+        const layers = [...new Set(st.tests.map((t) => t.layer))];
+        if (layers.length) extra += `<div class="layers">${layers.map((l) => `<span>${esc(l)}</span>`).join('')}</div>`;
+        if (st.attempts > 1 || s.status !== 'pending') extra += `<div class="attempt ${st.attempts > 1 ? 'retry' : ''}">attempt ${st.attempts} / ${1 + (st.max_retries ?? 2)}</div>`;
+      }
+      return `<div class="step s-${s.status}"><div class="num">${s.status === 'done' ? '✓' : s.status === 'failed' ? '✕' : i + 1}</div>
+        <div class="t">${esc(s.title)}</div><div class="by">${by}</div>
+        <div class="row"><span class="pill">${esc(s.status)}</span><span class="time">${mmss(dur)}</span></div>
+        ${s.note ? `<div class="note">${esc(s.note)}</div>` : ''}${extra}</div>`;
+    }).join('');
+  }
+
+  function clients(st) {
+    const prod = st.clients.filter((c) => c.kind !== 'test');
+    const det = prod.filter((c) => c.source === 'codegraph').length;
+    const rd = prod.filter((c) => c.source === 'reading').length;
+    const list = [...st.clients].sort((a, b) => (a.kind === 'test') - (b.kind === 'test'));
+    return `<h2>Clients of the method <span class="count">${prod.length}</span></h2>
+      <div class="counters">
+        <div class="counter c-det"><b>${st.codegraph ? det : (det || '…')}</b><span><span class="dot det"></span> CodeGraph</span></div>
+        <div class="counter c-llm"><b>${rd}</b><span><span class="dot llm"></span> found by reading</span></div>
+      </div>
+      <div class="scroll">${list.length ? list.map((c) => `<div class="client ${c.source === 'reading' ? 'reading' : ''} ${c.kind === 'test' ? 'test' : ''}${cls('c' + c.name + c.where, c.at)}">
+        <div class="n">${esc(c.name.split(' → ')[0])}${c.kind === 'test' ? '<span class="tag t-test">test</span>' : ''}</div>
+        ${c.name.includes(' → ') ? `<div class="to">→ ${esc(c.name.split(' → ').slice(1).join(' → '))}</div>` : ''}
+        <div class="w" title="${esc(c.where || '')}">${esc(short(c.where))}</div>${c.how && c.kind !== 'test' ? `<div class="h">${esc(c.how)}</div>` : ''}</div>`).join('')
+        : `<div class="empty">${st.codegraph?.note ? esc(st.codegraph.note) : 'No clients yet'}</div>`}</div>`;
+  }
+
+  function questions(st) {
+    const code = st.questions.filter((q) => q.source === 'code').length;
+    const ass = st.questions.filter((q) => q.source === 'assumption').length;
+    return `<h2>Advisor: questions → answers <span class="count split">${st.questions.length} · <span class="g">code ${code}</span> · <span class="y">assumption ${ass}</span></span></h2>
+      <div class="scroll" data-tail>${st.questions.length ? st.questions.map((q) => `<div class="qa${cls('q' + q.id, q.answered_at || q.asked_at)}">
+        <div class="q">${esc(q.q)}</div>
+        ${q.a ? `<div class="a ${q.source === 'assumption' ? 'assumption' : ''}${cls('a' + q.id)}">${esc(q.a)}
+          <div class="src">${q.source === 'assumption' ? 'assumption — the code cannot tell' : 'from code'}${q.where ? ' · ' + esc(q.where) : ''}</div></div>`
+          : '<div class="pending">reading the code</div>'}</div>`).join('')
+        : '<div class="empty">The advisor asks its questions here, one by one</div>'}</div>`;
+  }
+
+  function effects(st) {
+    const by = st.pick?.by;
+    return `<h2>Observable effects <span class="count">${st.effects.length}${st.pick ? ` · picked ${st.pick.ids.length}` : ''}</span></h2>
+      <div class="scroll" ${st.pick ? '' : 'data-tail'}>${st.effects.length ? [...st.effects].sort((a, b) => (b.picked - a.picked)).map((e) => `<div class="effect ${e.picked ? 'picked' : ''} ${e.picked && by === 'human' ? 'by-human' : ''}${cls('e' + e.id, e.at)}">
+        <div class="x">${esc(e.text)}</div>
+        <div>${e.picked ? `<span class="badge ${by === 'human' ? 'human' : 'auto'}">${by === 'human' ? 'picked by you' : 'picked automatically'}</span>` : e.recommended ? '<span class="badge rec">recommended</span>' : ''}</div>
+        <div class="meta">${e.where ? `<span>where: ${esc(e.where)}</span>` : ''}${e.who ? `<span>who: ${esc(e.who)}</span>` : ''}</div></div>`).join('')
+        : '<div class="empty">What people can observe, where and by whom</div>'}</div>`;
+  }
+
+  function gates(st) {
+    const icon = { pass: '✓', fail: '✕', running: '▶', skipped: '–', pending: '·' };
+    return `<h2>Gates <span class="dot det"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">deterministic scripts</span>
+      <span class="count">${st.attempts > 1 ? `<span class="attempt retry">retry ${st.attempts - 1} of ${st.max_retries ?? 2}</span>` : ''}</span></h2>
+      <div class="gates">${st.gates.map((g) => `<div class="gate g-${g.status}${cls('g' + g.id + g.status + st.attempts, null)}">
+        <div class="gt"><span class="ic">${icon[g.status] || '·'}</span>${esc(g.title)}</div>
+        <div class="ev">${esc(g.evidence || (g.status === 'running' ? 'running…' : ''))}</div></div>`).join('')}</div>`;
+  }
+
+  function render() {
+    const st = window.STATE;
+    if (!st) return;
+    const total = (end(st) - ms(st.started_at)) / 1000;
+    const banner = st.finished_at ? `<span class="done-banner ${st.status === 'done' ? 'ok' : 'stop'}">${st.status === 'done' ? 'finished' : esc(st.status)}</span>` : '';
+    const html = `<header>
+        <div class="brand">tests-workflow</div>
+        <div class="target">${esc(st.target)}</div>${banner}
+        <div class="legend"><span><span class="dot det"></span>deterministic</span><span><span class="dot llm"></span>LLM</span><span><span class="dot you"></span>you</span>
+          <span><span class="dot" style="background:var(--code)"></span>from code</span><span><span class="dot" style="background:var(--ass)"></span>assumption</span></div>
+        <div class="clock"><small>elapsed</small>${mmss(total)}</div>
+      </header>
+      <div class="grid">
+        <section class="panel" id="steps"><h2>Steps</h2><div class="scroll">${steps(st)}</div>${(st.log || []).length ? `<div class="ticker">${st.log.slice(-3).map((l) => `<div><b>${esc(l.at.slice(11, 19))}</b>${esc(l.msg)}</div>`).join('')}</div>` : ''}</section>
+        <section class="panel" id="clients">${clients(st)}</section>
+        <div id="main"><section class="panel">${questions(st)}</section><section class="panel">${effects(st)}</section></div>
+        <section class="panel" id="gates">${gates(st)}</section>
+      </div>`;
+    const app = document.getElementById('app');
+    app.style.display = 'contents';
+    app.innerHTML = html;
+    for (const el of document.querySelectorAll('[data-tail]')) el.scrollTop = el.scrollHeight;
+    first = false;
+  }
+
+  function reload() {
+    const s = document.createElement('script');
+    s.src = 'state.js?t=' + Date.now();
+    s.onload = s.onerror = () => { s.remove(); render(); };
+    document.body.appendChild(s);
+  }
+  render();
+  setInterval(reload, 2000);
+  setInterval(() => { if (window.STATE && !window.STATE.finished_at) render(); }, 1000);
+})();
+</script>
+</body>
+</html>

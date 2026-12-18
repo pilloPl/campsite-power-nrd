@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 470" role="img" aria-label="The test architecture: scenarios, DSL and port stay; the backend driver runs them on the old system; you write a driver and a new model in memory.">
+<style>.b rect{fill:#fff;stroke:#333;stroke-width:2.5}.b .t{font:600 18px system-ui,sans-serif;fill:#111}.b .w{font:13px ui-monospace,Menlo,monospace;fill:#444}
+.keep rect{stroke:#1d7a46}.new rect{stroke:#e0352b;stroke-dasharray:8 6;stroke-width:3}.new .t{fill:#e0352b}.sys rect{fill:#f3f3f3;stroke:#999}
+.e{fill:none;stroke:#999;stroke-width:2.5}.e.new{stroke:#e0352b;stroke-dasharray:6 5}.lb{font:13px ui-monospace,Menlo,monospace;fill:#666}
+.zone{fill:none;stroke:#1d7a46;stroke-width:2;stroke-dasharray:3 5}.zl{font:600 14px system-ui,sans-serif;fill:#1d7a46}.nl{font:600 14px system-ui,sans-serif;fill:#e0352b}
+.h{font:600 15px system-ui,sans-serif;fill:#666;letter-spacing:.06em}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0352b"/></marker></defs>
+<rect x="0" y="0" width="1300" height="470" rx="14" fill="#fff"/>
+<text class="h" x="24" y="34">THE SAME TESTS, A SECOND MODEL UNDER THEM</text>
+<g class="b keep"><rect x="40" y="80" width="270" height="90" rx="10"/><text class="t" x="56" y="110">Scenarios</text>
+<text class="w" x="56" y="134">test methods: given, when, then</text>
+<text class="w" x="56" y="152">in business sentences</text>
+</g>
+<g class="b keep"><rect x="40" y="200" width="270" height="90" rx="10"/><text class="t" x="56" y="230">DSL</text>
+<text class="w" x="56" y="254">the steps, what the test set,</text>
+<text class="w" x="56" y="272">expected values, assertions</text>
+</g>
+<g class="b keep"><rect x="40" y="320" width="270" height="90" rx="10"/><text class="t" x="56" y="350">Port</text>
+<text class="w" x="56" y="374">CampsitePricing: what the</text>
+<text class="w" x="56" y="392">system must be able to do</text>
+</g>
+<path class="e" d="M175 170V196" marker-end="url(#a)"/><path class="e" d="M175 290V316" marker-end="url(#a)"/>
+<rect class="zone" x="24" y="62" width="302" height="364" rx="14"/><text class="zl" x="40" y="448">the specification: stay as they are</text>
+<g class="b "><rect x="470" y="150" width="290" height="96" rx="10"/><text class="t" x="486" y="180">Driver: backend</text>
+<text class="w" x="486" y="204">calls the console HTTP API</text>
+<text class="w" x="486" y="222">written by the workflow, exists</text>
+</g>
+<g class="b new"><rect x="470" y="300" width="290" height="96" rx="10"/><text class="t" x="486" y="330">Driver: new model</text>
+<text class="w" x="486" y="354">translates the port to the model</text>
+<text class="w" x="486" y="372">you write this</text>
+</g>
+<path class="e" d="M310 350C390 350 390 198 466 198" marker-end="url(#a)"/><path class="e new" d="M310 372C390 372 400 348 466 348" marker-end="url(#r)"/>
+<text class="lb" x="352" y="250">implements</text><text class="lb" x="352" y="402">implements</text>
+<g class="b sys"><rect x="900" y="150" width="330" height="96" rx="10"/><text class="t" x="916" y="180">The old system</text>
+<text class="w" x="916" y="204">the default is searched for</text>
+<text class="w" x="916" y="222">on every pricing</text>
+</g>
+<g class="b new"><rect x="900" y="300" width="330" height="96" rx="10"/><text class="t" x="916" y="330">The new model, in memory</text>
+<text class="w" x="916" y="354">the default is one lookup</text>
+<text class="w" x="916" y="372">a prototype: you write this</text>
+</g>
+<path class="e" d="M760 198H896" marker-end="url(#a)"/><path class="e new" d="M760 348H896" marker-end="url(#r)"/>
+<text class="nl" x="470" y="424">The same scenarios must pass on both.</text>
+</svg>

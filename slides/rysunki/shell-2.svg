@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 640"><style>
+text{font-family:system-ui,sans-serif;fill:#111}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:17px}
+.h{font-weight:700;font-size:20px}.cap{font-size:22px}.capb{font-size:22px;font-weight:700}
+.box{fill:#fff;stroke:#333;stroke-width:2}.mech{fill:#fff4f2;stroke:#e0352b;stroke-width:2}
+.new{fill:#eef8f1;stroke:#2f9e55;stroke-width:2}.ghost{fill:none;stroke:#bbb;stroke-width:2;stroke-dasharray:7 6}
+.shell{fill:none;stroke:#7a5cff;stroke-width:3;stroke-dasharray:10 7}
+.w{fill:#e0352b;font-weight:700}.ok{fill:#2f9e55;font-weight:700}.dim{opacity:.28}
+.ar{fill:none;stroke:#555;stroke-width:2}.arr{fill:none;stroke:#e0352b;stroke-width:2}
+</style><defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e0352b"/></marker>
+</defs><rect width="1400" height="640" rx="14" fill="#fff"/><rect class="box" x="40" y="30" width="640" height="130" rx="12"/><text class="h" x="56" y="58">Scenario</text><text class="mono" x="60" y="90">Given Rovinj is in Istria</text><text class="mono" x="60" y="116">When Rovinj moves to Dalmatia</text><text class="mono" x="60" y="142">Then Rovinj follows Dalmatia's settings</text><path class="ar" d="M360,160 L360,182" marker-end="url(#a)"/><rect class="box" x="40" y="184" width="640" height="60" rx="12"/><text class="h" x="56" y="210">DSL</text><text class="mono" x="130" y="211">campsite("Rovinj").movesTo("Dalmatia")</text><path class="ar" d="M360,244 L360,266" marker-end="url(#a)"/><rect class="box" x="40" y="268" width="640" height="60" rx="12"/><text class="h" x="56" y="294">Port</text><text class="mono" x="130" y="295">move(campsite, region) · settingOf(campsite, key)</text><rect class="shell" x="26" y="18" width="668" height="322" rx="18"/><text x="370" y="360" text-anchor="middle" style="fill:#7a5cff" font-weight="700" font-size="16">the shell · no mechanism words</text><text class="capb" x="740" y="80">Below it, a DSL and a port:</text><text class="cap" x="740" y="120">the shell.</text><text class="cap" x="740" y="160">Still no mechanism words.</text><text class="cap" x="740" y="200">A script checks that against</text><text class="cap" x="740" y="240">forbidden words taken from the island's code.</text></svg>
